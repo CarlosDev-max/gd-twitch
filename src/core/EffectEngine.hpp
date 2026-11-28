@@ -1,0 +1,59 @@
+#pragma once
+#include "Irc.hpp"
+#include <array>
+#include <deque>
+#include <map>
+#include <optional>
+#include <string>
+#include <string_view>
+
+namespace gdt {
+    enum class Effect { Flip, Mirror, Tilt, Zoom, Shake, Dark, Invisible, Count };
+    constexpr size_t kEffectCount = static_cast<size_t>(Effect::Count);
+
+    struct EffectInfo {
+        char const* key;    // comando en inglés y sufijo del ajuste "effect-<key>"
+        char const* alias;  // comando en español
+    };
+    EffectInfo const& effectInfo(Effect e);
+    std::optional<Effect> parseEffect(std::string_view word);
+
+    struct EffectRules {
+        bool chatCommands = true;
+        int minBits = 0;  // 0 = bits desactivados
+        std::string rewardId;
+        double duration = 8, globalCooldown = 15, userCooldown = 60;
+        std::array<bool, kEffectCount> allowed{true, true, true, true, true, true, true};
+    };
+
+    struct EffectRequest {
+        Effect effect;
+        std::string login, displayName;
+        bool paid = false;  // bits o puntos del canal
+    };
+
+    // Decide qué pide un mensaje. nullopt si no es un pedido de efecto válido.
+    std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRules const& rules);
+
+    // Lógica de tiempos, sin nada del juego. Los pedidos pagos nunca se descartan por
+    // cooldown: esperan en cola hasta que haya un nivel en el que aplicarlos.
+    class EffectEngine {
+    public:
+        // now: segundos de un reloj monótono. canApply: hay un nivel donde mostrar el efecto.
+        // Devuelve true si el efecto arrancó ya.
+        bool submit(EffectRequest const& r, EffectRules const& rules, double now, bool canApply);
+        // Avanza dt segundos de juego. Devuelve el pedido pago que acaba de arrancar, si hubo.
+        std::optional<EffectRequest> tick(double dt, EffectRules const& rules);
+        bool active(Effect e) const { return m_remaining[static_cast<size_t>(e)] > 0; }
+        size_t pending() const { return m_pending.size(); }
+        void clearActive() { m_remaining.fill(0); }
+        void reset();
+        static constexpr size_t kMaxPending = 20;
+    private:
+        void activate(Effect e, double duration) { m_remaining[static_cast<size_t>(e)] = duration; }
+        std::array<double, kEffectCount> m_remaining{};
+        std::deque<EffectRequest> m_pending;
+        std::optional<double> m_lastFree;
+        std::map<std::string, double> m_lastByUser;
+    };
+}
