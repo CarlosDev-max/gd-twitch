@@ -3,5 +3,5 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p build-tests
-g++ -std=c++20 -Wall -Wextra -g ${SANITIZE:+-fsanitize=$SANITIZE} src/core/*.cpp tests/test_core.cpp -lpthread -o build-tests/test_core
+g++ -std=c++20 -Wall -Wextra -Wno-missing-field-initializers -g ${SANITIZE:+-fsanitize=$SANITIZE} src/core/*.cpp tests/test_core.cpp -lpthread -o build-tests/test_core
 timeout 60 ./build-tests/test_core

@@ -1,4 +1,8 @@
+#include "../src/core/Bridge.hpp"
 #include "../src/core/EffectEngine.hpp"
+#include "../src/core/Layout.hpp"
+#include "../src/core/LevelData.hpp"
+#include "../src/core/Moderation.hpp"
 #include "../src/core/RequestQueue.hpp"
 #include "../src/core/Text.hpp"
 #include "../src/core/TwitchClient.hpp"
@@ -102,6 +106,116 @@ static void testIdleDrop() {
     close(a); close(b); close(server);
 }
 
+static void testBridge() {
+    int server = socket(AF_INET, SOCK_STREAM, 0);
+    sockaddr_in addr{};
+    addr.sin_family = AF_INET;
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    bind(server, reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
+    socklen_t len = sizeof(addr);
+    getsockname(server, reinterpret_cast<sockaddr*>(&addr), &len);
+    listen(server, 2);
+
+    bridge::Options o;
+    o.port = std::to_string(ntohs(addr.sin_port));
+    o.token = "abc123"; o.channel = "canal";
+    o.retryMs = 100; o.deniedRetryMs = 200;
+    bridge::Client client;
+    client.start(o);
+    int a = accept(server, nullptr, nullptr);
+    CHECK(readUntil(a, "\r\n") == "HELLO\tabc123\t1\tcanal\r\n");
+    // antes del OK no se acepta ni se manda nada
+    sendAll(a, "REDEEM\t0\tx\tX\trequest\t128\n");
+    client.say("no debe salir");
+    std::this_thread::sleep_for(std::chrono::milliseconds(250));
+    CHECK(client.poll().empty());
+    sendAll(a, "OK\nREDEEM\t1\tpepe\tPepe\teffect:mirror\thola\nREDEEM\tcorto\n");
+    for (int i = 0; i < 50 && client.state() != bridge::State::Connected; ++i)
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    std::this_thread::sleep_for(std::chrono::milliseconds(150));
+    auto redeems = client.poll();
+    CHECK(redeems.size() == 1 && redeems[0].action == "effect:mirror" && redeems[0].login == "pepe");
+    client.say("@pepe listo\nSAY\tinyectado", "id1");
+    CHECK(readUntil(a, "\r\n") == "SAY\t@pepe listo SAY inyectado\tid1\r\n");
+    close(a);  // la app se cierra: el mod reintenta
+    int b = accept(server, nullptr, nullptr);
+    CHECK(readUntil(b, "\r\n").starts_with("HELLO"));
+    sendAll(b, "DENY\n");
+    std::this_thread::sleep_for(std::chrono::milliseconds(60));
+    CHECK(client.state() == bridge::State::Denied);
+    int c = accept(server, nullptr, nullptr);
+    CHECK(c >= 0);
+    client.stop();
+    CHECK(client.state() == bridge::State::Off);
+    close(b); close(c); close(server);
+}
+
+static void testNewCore() {
+    using namespace moderation;
+    auto words = parseList(" Ano, dos PALABRAS ,, ñoqui");
+    CHECK(words.size() == 3 && words[1] == "dos palabras" && words[2] == "noqui");
+    CHECK(containsBlocked(words, "¡ANO!") && !containsBlocked(words, "mano anotar"));
+    CHECK(containsBlocked(words, "son dos, palabras") && containsBlocked(words, "Ñoqui"));
+    CHECK(isListedUser(parseList("Bot_1,otro"), "bot_1") && !isListedUser(parseList("bot_1"), "bot"));
+    CHECK(containsLink("mira https://x.y") && containsLink("entra a discord.gg/abc") && containsLink("pagina.com.ar!"));
+    CHECK(!containsLink("hola... que tal") && !containsLink("version 2.2091") && !containsLink("fin.Bueno"));
+
+    // 10 caracteres por línea
+    auto fits = [](size_t, std::string const& s) { return s.size() <= 10; };
+    CHECK((layout::wrap("hola que tal todo bien", 3, fits) == std::vector<std::string>{"hola que", "tal todo", "bien"}));
+    CHECK((layout::wrap("hola que tal todo bien", 2, fits) == std::vector<std::string>{"hola que", "tal tod..."}));
+    CHECK((layout::wrap("abcdefghijklmno", 3, fits) == std::vector<std::string>{"abcdefghij", "klmno"}));
+    CHECK(layout::wrap("   ", 3, fits).empty() && layout::wrap("hola", 0, fits).empty());
+    CHECK(layout::wrap("xx", 2, [](size_t, std::string const&) { return false; }).size() == 2);  // no se cuelga
+    auto p = layout::place(500, 300, 100, 50, 10, 1, 1);
+    CHECK(p.x == 390 && p.y == 240);
+    auto f = layout::fraction(500, 300, 100, 50, 10, {200, 125});
+    auto back = layout::place(500, 300, 100, 50, 10, f.x, f.y);
+    CHECK(back.x > 199.9f && back.x < 200.1f && back.y > 124.9f && back.y < 125.1f);
+    CHECK(layout::place(50, 50, 100, 100, 5, 1, 1).x == 5);
+
+    std::string body = "1:10565740:2:Bloodbath:6:503085:8:10:9:50:17:1:43:6:18:10|1:128:2:Level:6:1:8:10:9:20:17::25::43::18:2"
+                       "#503085:Riot:37415|1:Otro:2#songs#2:0:10#hash";
+    auto bb = parseLevelSearch(body, 10565740);
+    CHECK(bb && bb->name == "Bloodbath" && bb->creator == "Riot" && bb->difficulty == "Extreme Demon" && bb->extreme && bb->stars == 10);
+    auto small = parseLevelSearch(body, 128);
+    CHECK(small && small->difficulty == "Normal" && !small->demon && small->creator == "Otro");
+    CHECK(!parseLevelSearch(body, 999) && !parseLevelSearch("-1", 128) && !parseLevelSearch("", 128));
+
+    RequestQueue q;
+    q.add({128, "a", "A"}, {});
+    q.find(128)->info = InfoState::Ready;
+    q.find(128)->name = "Con\ttab";
+    q.find(128)->rank = "GDDL 20";
+    RequestQueue r;
+    r.deserialize(q.serialize() + "129\tb\tB\n");  // la segunda línea es formato v0.1
+    CHECK(r.items().size() == 2 && r.items()[0].name == "Con tab" && r.items()[0].rank == "GDDL 20");
+    CHECK(r.items()[0].info == InfoState::Ready && r.items()[1].info == InfoState::Pending);
+    r.block(128);
+    CHECK(r.items().size() == 1 && r.add({128, "c", "C"}, {}) == AddResult::Blocked);
+    RequestQueue s2;
+    s2.deserializeBlocked(r.serializeBlocked() + "x,12,");
+    CHECK(s2.blocked().size() == 1 && s2.blocked().contains(128));
+    RequestRules unlimited{50, 0};
+    CHECK(s2.add({500, "a", "A"}, unlimited) == AddResult::Added && s2.add({501, "a", "A"}, unlimited) == AddResult::Added);
+
+    EffectEngine e;
+    EffectRules t;
+    CHECK(e.force(Effect::Dark, 5) && e.remaining(Effect::Dark) == 5);
+    e.setPaused(true);
+    CHECK(!e.active(Effect::Dark) && !e.force(Effect::Dark, 5));
+    CHECK(!e.submit({Effect::Flip, "a", "A", false}, t, 100, true));
+    CHECK(!e.submit({Effect::Flip, "a", "A", true}, t, 100, true) && e.pending() == 1);
+    CHECK(!e.tick(1, t) && e.pending() == 1);
+    e.reset();
+    CHECK(e.paused());
+    e.setPaused(false);
+    CHECK(e.submit({Effect::Flip, "a", "A", true}, t, 101, true));
+
+    auto vip = toChatMessage(*parseIrc("@badges=vip/1 :v!v@v PRIVMSG #c :hola"));
+    CHECK(vip && vip->vip && !vip->moderator);
+}
+
 int main() {
     // Texto
     CHECK(text::toAscii("¡Qué niño! 😀 ¿sí?") == "!Que nino!  ?si?");
@@ -180,8 +294,10 @@ int main() {
     e.reset();
     CHECK(e.pending() == 0);
 
+    testNewCore();
     testClient();
     testIdleDrop();
+    testBridge();
     std::printf("%d comprobaciones, %d fallas\n", checks, fails);
     return fails ? 1 : 0;
 }

@@ -45,7 +45,15 @@ namespace gdt {
         // Avanza dt segundos de juego. Devuelve el pedido pago que acaba de arrancar, si hubo.
         std::optional<EffectRequest> tick(double dt, EffectRules const& rules);
         bool active(Effect e) const { return m_remaining[static_cast<size_t>(e)] > 0; }
+        double remaining(Effect e) const { return m_remaining[static_cast<size_t>(e)]; }
         size_t pending() const { return m_pending.size(); }
+        std::deque<EffectRequest> const& pendingRequests() const { return m_pending; }
+        // Botón de pánico: apaga lo activo y no deja empezar nada nuevo.
+        // Los pagos que lleguen mientras tanto quedan esperando.
+        void setPaused(bool paused);
+        bool paused() const { return m_paused; }
+        // Para el botón de prueba: sin cooldowns
+        bool force(Effect e, double duration);
         void clearActive() { m_remaining.fill(0); }
         void reset();
         static constexpr size_t kMaxPending = 20;
@@ -53,6 +61,7 @@ namespace gdt {
         void activate(Effect e, double duration) { m_remaining[static_cast<size_t>(e)] = duration; }
         std::array<double, kEffectCount> m_remaining{};
         std::deque<EffectRequest> m_pending;
+        bool m_paused = false;
         std::optional<double> m_lastFree;
         std::map<std::string, double> m_lastByUser;
     };

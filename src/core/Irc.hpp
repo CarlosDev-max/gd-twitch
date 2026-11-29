@@ -16,7 +16,7 @@ namespace gdt {
     struct ChatMessage {
         std::string id, login, displayName, color, text, rewardId;
         int bits = 0;
-        bool broadcaster = false, moderator = false, subscriber = false;
+        bool broadcaster = false, moderator = false, subscriber = false, vip = false;
         bool canModerate() const { return broadcaster || moderator; }
     };
 

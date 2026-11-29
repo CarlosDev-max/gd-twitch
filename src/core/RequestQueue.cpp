@@ -1,18 +1,20 @@
 #include "RequestQueue.hpp"
 #include <algorithm>
 #include <charconv>
+#include <vector>
 
 namespace gdt {
 
 AddResult RequestQueue::add(LevelRequest r, RequestRules const& rules) {
     if (!open) return AddResult::Closed;
+    if (m_blocked.contains(r.levelId)) return AddResult::Blocked;
     size_t mine = 0;
     for (auto& item : m_items) {
         if (item.levelId == r.levelId) return AddResult::Duplicate;
         if (item.login == r.login) ++mine;
     }
     if (m_items.size() >= rules.maxQueue) return AddResult::QueueFull;
-    if (mine >= rules.maxPerUser) return AddResult::UserLimit;
+    if (rules.maxPerUser && mine >= rules.maxPerUser) return AddResult::UserLimit;
     m_items.push_back(std::move(r));
     return AddResult::Added;
 }
@@ -47,11 +49,35 @@ std::optional<int> RequestQueue::parseLevelId(std::string_view s) {
     return value;
 }
 
-// Una request por línea: id \t login \t nombre
+LevelRequest* RequestQueue::find(int levelId) {
+    for (auto& item : m_items)
+        if (item.levelId == levelId) return &item;
+    return nullptr;
+}
+
+void RequestQueue::block(int levelId) {
+    m_blocked.insert(levelId);
+    this->take(levelId);
+}
+
+static std::string clean(std::string s) {
+    for (auto& c : s)
+        if (c == '\t' || c == '\n' || c == '\r') c = ' ';
+    return s;
+}
+
+// Una request por línea: id, login, nombre, estado, nivel, creador, dificultad, puesto
+// (las líneas de la v0.1 solo tienen los tres primeros campos)
 std::string RequestQueue::serialize() const {
     std::string out;
-    for (auto& r : m_items)
-        out += std::to_string(r.levelId) + '\t' + r.login + '\t' + r.displayName + '\n';
+    for (auto& r : m_items) {
+        out += std::to_string(r.levelId);
+        for (auto const& field : {r.login, r.displayName, std::to_string(static_cast<int>(r.info)),
+                                  r.name, r.creator, r.difficulty, r.rank}) {
+            out += '\t' + clean(field);
+        }
+        out += '\n';
+    }
     return out;
 }
 
@@ -61,13 +87,38 @@ void RequestQueue::deserialize(std::string_view data) {
         auto nl = data.find('\n');
         auto line = data.substr(0, nl);
         data = nl == std::string_view::npos ? std::string_view{} : data.substr(nl + 1);
-        auto t1 = line.find('\t');
-        if (t1 == std::string_view::npos) continue;
-        auto t2 = line.find('\t', t1 + 1);
-        if (t2 == std::string_view::npos) continue;
-        auto id = parseLevelId(line.substr(0, t1));
+        std::vector<std::string> f;
+        while (true) {
+            auto tab = line.find('\t');
+            f.emplace_back(line.substr(0, tab));
+            if (tab == std::string_view::npos) break;
+            line.remove_prefix(tab + 1);
+        }
+        if (f.size() < 3) continue;
+        auto id = parseLevelId(f[0]);
         if (!id) continue;
-        m_items.push_back({*id, std::string(line.substr(t1 + 1, t2 - t1 - 1)), std::string(line.substr(t2 + 1))});
+        LevelRequest r{*id, f[1], f[2]};
+        if (f.size() >= 8) {
+            if (f[3] == "1") r.info = InfoState::Ready;
+            if (f[3] == "2") r.info = InfoState::Missing;
+            r.name = f[4]; r.creator = f[5]; r.difficulty = f[6]; r.rank = f[7];
+        }
+        m_items.push_back(std::move(r));
+    }
+}
+
+std::string RequestQueue::serializeBlocked() const {
+    std::string out;
+    for (int id : m_blocked) out += std::to_string(id) + ',';
+    return out;
+}
+
+void RequestQueue::deserializeBlocked(std::string_view data) {
+    m_blocked.clear();
+    while (!data.empty()) {
+        auto comma = data.find(',');
+        if (auto id = parseLevelId(data.substr(0, comma))) m_blocked.insert(*id);
+        data = comma == std::string_view::npos ? std::string_view{} : data.substr(comma + 1);
     }
 }
 

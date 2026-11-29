@@ -1,21 +1,28 @@
 #pragma once
 #include <deque>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 
 namespace gdt {
+    // Pending: todavía no se consultó. Missing: el servidor dijo que no existe.
+    enum class InfoState { Pending, Ready, Missing };
+
     struct LevelRequest {
         int levelId = 0;
         std::string login, displayName;
+        InfoState info = InfoState::Pending;
+        std::string name, creator, difficulty;
+        std::string rank;  // tier de GDDL o puesto en AREDL
     };
 
     struct RequestRules {
         size_t maxQueue = 50;
-        size_t maxPerUser = 2;
+        size_t maxPerUser = 2;  // 0 = sin límite (canjes de puntos)
     };
 
-    enum class AddResult { Added, Closed, Duplicate, QueueFull, UserLimit };
+    enum class AddResult { Added, Closed, Duplicate, QueueFull, UserLimit, Blocked };
 
     class RequestQueue {
     public:
@@ -26,11 +33,22 @@ namespace gdt {
         size_t removeAllOf(std::string_view login);
         void clear() { m_items.clear(); }
         std::deque<LevelRequest> const& items() const { return m_items; }
+        LevelRequest* find(int levelId);
+
+        // Los niveles bloqueados salen de la cola y no se pueden volver a pedir
+        void block(int levelId);
+        void unblock(int levelId) { m_blocked.erase(levelId); }
+        void unblockAll() { m_blocked.clear(); }
+        std::set<int> const& blocked() const { return m_blocked; }
+
         std::string serialize() const;
         void deserialize(std::string_view data);
+        std::string serializeBlocked() const;
+        void deserializeBlocked(std::string_view data);
         // IDs de nivel: solo dígitos, entre 3 y 10, y que entren en un int
         static std::optional<int> parseLevelId(std::string_view s);
     private:
         std::deque<LevelRequest> m_items;
+        std::set<int> m_blocked;
     };
 }

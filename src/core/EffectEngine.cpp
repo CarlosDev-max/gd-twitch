@@ -41,6 +41,7 @@ std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRul
 }
 
 bool EffectEngine::submit(EffectRequest const& r, EffectRules const& rules, double now, bool canApply) {
+    if (m_paused) canApply = false;
     if (r.paid) {
         if (canApply && m_pending.empty() && !active(r.effect)) {
             activate(r.effect, rules.duration);
@@ -61,6 +62,7 @@ bool EffectEngine::submit(EffectRequest const& r, EffectRules const& rules, doub
 
 std::optional<EffectRequest> EffectEngine::tick(double dt, EffectRules const& rules) {
     for (auto& t : m_remaining) t = t > dt ? t - dt : 0;
+    if (m_paused) return std::nullopt;
     for (auto it = m_pending.begin(); it != m_pending.end(); ++it) {
         if (active(it->effect)) continue;
         auto r = *it;
@@ -71,6 +73,18 @@ std::optional<EffectRequest> EffectEngine::tick(double dt, EffectRules const& ru
     return std::nullopt;
 }
 
+void EffectEngine::setPaused(bool paused) {
+    m_paused = paused;
+    if (paused) clearActive();
+}
+
+bool EffectEngine::force(Effect e, double duration) {
+    if (m_paused) return false;
+    activate(e, duration);
+    return true;
+}
+
+// reset() no cambia el estado de pausa: eso lo decide el streamer
 void EffectEngine::reset() {
     clearActive();
     m_pending.clear();
