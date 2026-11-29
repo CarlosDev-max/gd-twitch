@@ -44,15 +44,22 @@ void Effects::setPaused(bool paused) {
         paused ? NotificationIcon::Warning : NotificationIcon::Success)->show();
 }
 
-void Effects::test(Effect effect) {
-    char const* problem = nullptr;
-    if (!this->enabled()) problem = "Primero prende el modulo Efectos";
-    else if (!PlayLayer::get()) problem = "Entra a un nivel y proba desde la pausa";
-    else if (settingBool("effects-practice-only") && !PlayLayer::get()->m_isPracticeMode)
-        problem = "Los efectos estan solo para modo practica";
-    else if (!m_engine.force(effect, settingInt("effects-duration"))) problem = "Los efectos estan frenados";
+char const* Effects::testBlocker() const {
+    if (!this->enabled()) return "El modulo Efectos esta apagado";
+    auto layer = PlayLayer::get();
+    if (!layer) return "Entra a un nivel, pausa y toca el boton del mod";
+    if (settingBool("effects-practice-only") && !layer->m_isPracticeMode)
+        return "Estan solo para practica: activa el modo practica";
+    if (m_engine.paused()) return "Los efectos estan frenados";
+    return nullptr;
+}
+
+bool Effects::test(Effect effect) {
+    auto problem = this->testBlocker();
+    if (!problem && !m_engine.force(effect, settingInt("effects-duration"))) problem = "No se pudo activar";
     Notification::create(problem ? problem : "Listo: reanuda el nivel para verlo",
         problem ? NotificationIcon::Warning : NotificationIcon::Success)->show();
+    return !problem;
 }
 
 void Effects::submit(EffectRequest const& request, EffectRules const& current) {

@@ -32,7 +32,10 @@ namespace gdt {
 
         // Canje de puntos que llega por la app. Devuelve false si no se pudo aceptar.
         bool redeem(EffectRequest const& request);
-        void test(Effect effect);
+        // Por qué no se puede probar un efecto ahora; nullptr si se puede
+        char const* testBlocker() const;
+        // Activa el efecto sin pasar por el chat. Avisa el resultado y devuelve si quedó activado.
+        bool test(Effect effect);
         void setPaused(bool paused);
         bool paused() const { return m_engine.paused(); }
         std::string const& lastRewardId() const { return m_lastRewardId; }

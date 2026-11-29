@@ -17,19 +17,32 @@ Windows y un instalador.
 | Efectos del chat | El chat te complica el nivel, con contador de efectos activos | Apagado |
 | Level requests | Cola de niveles pedidos por el chat, con sus datos | Prendido |
 
-Se prenden y apagan desde el botón **TTV** (menú principal y pausa) o desde los ajustes del mod.
-Con todos apagados, el mod no se conecta a nada.
+Se prenden y apagan desde el botón del mod (el globo de chat violeta con un rayo, en el menú
+principal y en la pausa) o desde los ajustes de Geode. Con todos apagados, el mod no se conecta a
+nada.
 
-## El panel TTV
+## La ventana del mod
 
-- **Canal:** escribilo (o pegá el link) y tocá Guardar.
-- **Cola:** los pedidos, con Abrir, Al azar, Bloquear y borrar.
-- **Probar:** dispara cada efecto, un mensaje y un pedido sin depender del chat. Los efectos se
-  prueban desde la pausa de un nivel.
-- **Mover chat:** arrastrá con el mouse o el dedo. Si el notch tapa algo, subí "Margen de pantalla".
+El botón abre una ventana con las secciones a la izquierda. Casi todos los ajustes del mod se
+cambian ahí, sin pasar por los de Geode; el botón **i** explica cada uno y **Restablecer** devuelve
+a los valores de fábrica la página que estás viendo.
+
+| Sección | Qué hay |
+|---|---|
+| Inicio | Estado, canal (podés pegar el link), los tres módulos, la cola y frenar efectos |
+| Chat | **Aspecto:** posición, tamaño, ancho, fondo, renglones e insignias. **Opciones:** borrado, margen y usuarios ocultos |
+| Efectos | **Probar**, **Activar** (`!fx`, bits y canje), **Tiempos** (duración, esperas y contador) y **Cuáles** |
+| Pedidos | **Cola** (límites y avisos) y **Datos** (qué se consulta de cada nivel) |
+| Moderación | Usuarios y palabras bloqueados, y links |
+| App | Solo Windows: conectar la app opcional |
+
+- **Probar efectos:** entrá a un nivel, pausá, tocá el botón y andá a Efectos → Probar. Elegí uno y
+  reanudá. Si no se puede, la misma página dice por qué (módulo apagado, falta el modo práctica o
+  efectos frenados).
+- **Mover chat:** arrastrá con el mouse o el dedo y tocá Listo. Si el notch tapa algo, subí
+  "Margen de pantalla".
 - **Frenar efectos:** corta al instante los efectos activos. Mientras estén frenados, los gratis se
   ignoran y los pagados quedan en espera. Dura hasta que los reanudes o apagues el módulo.
-- **App** (solo Windows): conecta la app opcional.
 
 ## Comandos del chat
 
@@ -47,10 +60,9 @@ Efectos: `voltear`/`flip`, `espejo`/`mirror`, `inclinar`/`tilt`, `zoom`, `temblo
 `oscuridad`/`dark`, `invisible`. Son solo visuales: no tocan físicas, hitboxes ni velocidad.
 Igual, si estás grabando un récord para una lista, apagá el módulo.
 
-**Bits:** poné el mínimo en ajustes; sirve un mensaje como `Cheer100 espejo`.
+**Bits:** poné el mínimo en Efectos → Activar; sirve un mensaje como `Cheer100 espejo`.
 **Puntos del canal sin la app:** la recompensa tiene que **pedir texto**. Canjeala una vez con
-Efectos prendido, tocá TTV → App → "Copiar ID de canje" (en Android: TTV → "ID canje") y pegalo en
-ajustes.
+Efectos prendido y, en el juego, andá a Efectos → Activar → "Usar último canje".
 Los pagos (bits o puntos) no se pierden por cooldown: esperan hasta que entres a un nivel
 (máximo 20 en espera; no se guardan si cerrás el juego o apagás el módulo).
 
@@ -60,14 +72,14 @@ Cada pedido se completa con **nombre, creador y dificultad** desde el servidor d
 cada 2 segundos. Los demons suman el tier de [GDDL](https://gdladder.com). Los extremes muestran, en
 su lugar, el puesto en [AREDL](https://aredl.net) y el enjoyment de **EDEL** (de 0 a 100) que publica
 la misma API; "(pendiente)" aparece cuando AREDL lo marca así. Si un nivel no tiene alguno de esos
-datos, se omite. Se puede apagar en ajustes.
+datos, se omite. Se puede apagar en Pedidos → Datos.
 
 **Abrir** y **Al azar** sacan el pedido y abren la búsqueda del juego con ese ID. No funcionan desde
 adentro de un nivel o del editor, para no hacerte perder progreso.
 
 ## Moderación
 
-En ajustes: usuarios bloqueados (se ignoran en todos los módulos), palabras bloqueadas y ocultar
+En la sección Moderación: usuarios bloqueados (se ignoran en todos los módulos), palabras bloqueadas y ocultar
 links. Las palabras y los links solo afectan lo que se **muestra** en el chat en pantalla. Los bots
 conocidos se ocultan con "usuarios ocultos".
 
@@ -79,7 +91,7 @@ elegir qué hace cada recompensa. El mod funciona sin ella.
 1. Registrá una aplicación en la [consola de Twitch](https://dev.twitch.tv/console/apps): URL de
    redirección `http://localhost`, tipo de cliente **Public**. Pegá el Client ID en la app.
 2. Tocá "Iniciar sesión con Twitch" e ingresá el código en la página que se abre.
-3. Tocá "Copiar código" en la app y, en el juego, TTV → App → "Pegar código de la app".
+3. Tocá "Copiar código" en la app y, en el juego, andá a App → "Pegar código de la app".
 4. Elegí qué hace cada recompensa.
 
 - Los canjes de puntos del canal requieren ser Afiliado o Partner.
@@ -141,7 +153,8 @@ El mod lee el chat de forma anónima por IRC (`irc.chat.twitch.tv:6667`), sin to
 
     src/core/      lógica sin dependencias del juego (IRC, red, puente, cola, efectos, moderación)
     src/modules/   un archivo por módulo; Module.hpp es la base
-    src/ui/        botón TTV y paneles
+    src/ui/        botón del mod y ventanas
+    resources/     ícono del botón
     app/           app opcional (Electron + TypeScript)
     installer/     asistente NSIS, su prueba y el script de PowerShell
 

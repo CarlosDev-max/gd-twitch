@@ -1,3 +1,4 @@
+#include "../src/core/Step.hpp"
 #include "../src/core/Bridge.hpp"
 #include "../src/core/EffectEngine.hpp"
 #include "../src/core/Layout.hpp"
@@ -190,6 +191,16 @@ static void testNewCore() {
     CHECK(extremeRank(std::nullopt, 94.55, false) == "EDEL 95");
     CHECK(extremeRank(std::nullopt, std::nullopt, false).empty());
     CHECK(extremeRank(0, -1.0, false).empty() && extremeRank(7, 500.0, false) == "AREDL #7");
+
+    // flechas de la configuración
+    CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
+    CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);
+    CHECK(stepValue(7, 5, 0, 60, -1) == 5 && stepValue(0, 5, 0, 60, -1) == 0);
+    double scale = 1.0;
+    for (int i = 0; i < 10; ++i) scale = stepValue(scale, .1, .5, 2.0, 1);
+    CHECK(scale > 1.999 && scale <= 2.0);
+    for (int i = 0; i < 15; ++i) scale = stepValue(scale, .1, .5, 2.0, -1);
+    CHECK(scale > .499 && scale < .501);
 
     RequestQueue q;
     q.add({128, "a", "A"}, {});

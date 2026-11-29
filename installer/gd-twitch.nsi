@@ -43,7 +43,7 @@ Var GameDir
 !insertmacro MUI_PAGE_DIRECTORY
 
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TEXT "Listo. Abrí el juego, tocá TTV en el menú principal y poné tu canal.$\r$\n$\r$\nSi instalaste la app, seguí los pasos que muestra al abrirse."
+!define MUI_FINISHPAGE_TEXT "Listo. Abrí el juego, tocá el botón violeta del chat en el menú principal y poné tu canal.$\r$\n$\r$\nSi instalaste la app, seguí los pasos que muestra al abrirse."
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir la app de GD Twitch"
 !define MUI_FINISHPAGE_RUN_FUNCTION RunApp

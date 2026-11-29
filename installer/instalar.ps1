@@ -51,4 +51,4 @@ $destino = Join-Path $Juego 'geode\mods'
 New-Item -ItemType Directory -Force -Path $destino | Out-Null
 Copy-Item -LiteralPath $Mod -Destination (Join-Path $destino 'carlos.gd-twitch.geode') -Force
 Write-Host "Listo. Instalado en $destino" -ForegroundColor Green
-Write-Host 'Abri el juego, toca TTV en el menu y carga tu canal en Ajustes.'
+Write-Host 'Abri el juego, toca el boton violeta del chat en el menu y carga tu canal.'
