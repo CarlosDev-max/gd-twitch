@@ -1,0 +1,31 @@
+{
+  "name": "gd-twitch-app",
+  "productName": "GD Twitch",
+  "version": "0.2.0-alpha.1",
+  "description": "App opcional de GD Twitch: canjes de puntos y respuestas en el chat",
+  "author": "Carlos",
+  "license": "MIT",
+  "private": true,
+  "main": "dist/src/main/main.js",
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.json && tsc -p tsconfig.renderer.json && node scripts/assets.mjs",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "start": "npm run build && electron .",
+    "dist": "npm run build && electron-builder --win dir --x64 --publish never"
+  },
+  "build": {
+    "appId": "io.github.carlosdev-max.gdtwitch",
+    "productName": "GD Twitch",
+    "executableName": "GDTwitch",
+    "directories": { "output": "release" },
+    "files": ["dist/src/**/*", "package.json"],
+    "asar": true,
+    "win": { "target": "dir" }
+  },
+  "devDependencies": {
+    "@types/node": "~22.20.7",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
+    "typescript": "~5.9.3"
+  }
+}

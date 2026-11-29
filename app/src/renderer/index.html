@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'">
+  <title>GD Twitch</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>GD Twitch</h1>
+    <div class="chips">
+      <span id="chip-game" class="chip">Juego</span>
+      <span id="chip-events" class="chip">Canjes</span>
+    </div>
+  </header>
+  <p id="error" class="error" role="alert" hidden></p>
+
+  <section>
+    <h2>1. Cuenta de Twitch</h2>
+    <div id="setup">
+      <p>La primera vez tenés que registrar tu propia aplicación en Twitch (es gratis):</p>
+      <ol>
+        <li>Abrí la consola de desarrolladores y tocá "Register Your Application".</li>
+        <li>Nombre: el que quieras. URL de redirección: <code>http://localhost</code>.</li>
+        <li>Tipo de cliente: <strong>Public</strong>. Copiá el <strong>Client ID</strong> y pegalo acá. El secreto no hace falta.</li>
+      </ol>
+      <div class="row">
+        <button data-run="openConsole" class="secondary">Abrir consola de Twitch</button>
+      </div>
+      <div class="row">
+        <input id="client-id" placeholder="Client ID" spellcheck="false" autocomplete="off">
+        <button id="save-client-id">Guardar</button>
+      </div>
+      <div class="row">
+        <button id="login">Iniciar sesión con Twitch</button>
+      </div>
+    </div>
+    <div id="activation" hidden>
+      <p>Ingresá este código en la página de Twitch que se abrió:</p>
+      <p id="user-code" class="code"></p>
+      <div class="row">
+        <button data-run="openActivation">Abrir la página</button>
+        <button data-run="cancelLogin" class="secondary">Cancelar</button>
+      </div>
+    </div>
+    <div id="account" hidden>
+      <div class="row spread">
+        <p id="account-name"></p>
+        <button data-run="logout" class="secondary">Cerrar sesión</button>
+      </div>
+      <p id="events-status" class="muted"></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Conectar el juego</h2>
+    <p>En Geometry Dash abrí el botón <strong>TTV</strong>, entrá en <strong>App</strong> y tocá <strong>Pegar código de la app</strong>.</p>
+    <p class="muted">No muestres este código en el directo.</p>
+    <div class="row">
+      <button data-run="copyToken">Copiar código</button>
+      <button id="regenerate" class="secondary">Generar otro</button>
+    </div>
+    <div class="row">
+      <label for="port">Puerto</label>
+      <input id="port" type="number" min="1024" max="65535">
+      <button id="save-port" class="secondary">Cambiar</button>
+    </div>
+    <p id="game-status" class="muted"></p>
+  </section>
+
+  <section>
+    <h2>3. Canjes de puntos del canal</h2>
+    <p class="muted">Elegí qué hace cada recompensa. Para pedir niveles, activá en Twitch "Requerir que el espectador ingrese texto".</p>
+    <p id="rewards-error" class="error" hidden></p>
+    <div id="rewards"></div>
+    <div class="row">
+      <button data-run="refreshRewards" class="secondary">Actualizar lista</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Respuestas en el chat</h2>
+    <label class="check"><input id="replies" type="checkbox"> Responder en el chat con mi cuenta (por ejemplo, al agregar un nivel)</label>
+  </section>
+
+  <section>
+    <h2>Actividad</h2>
+    <pre id="log"></pre>
+  </section>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
