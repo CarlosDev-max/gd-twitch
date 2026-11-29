@@ -97,7 +97,8 @@ void Effects::frame(PlayLayer* layer, EffectVisuals& v) {
         layer->setScaleY(v.scaleY * zoom);
         CCPoint offset{0.f, 0.f};
         if (on(Effect::Shake)) {
-            offset = {static_cast<float>(random::generate(-4.0, 4.0)), static_cast<float>(random::generate(-4.0, 4.0))};
+            // el tipo va explicito: CCPoint tambien acepta asignar un CCSize y {x, y} es ambiguo
+            offset = CCPoint{random::generate(-4.f, 4.f), random::generate(-4.f, 4.f)};
         }
         layer->setPosition(v.position + offset);
     } else if (v.transformed) {
