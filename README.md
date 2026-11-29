@@ -2,8 +2,8 @@
 
 Mod de Geode (GD 2.2091, Geode 6) para Windows y Android64.
 
-> Estado: la lógica en `src/core` está probada en Linux. El mod completo **todavía no se compiló
-> contra el SDK de Geode ni se probó dentro del juego**.
+> Estado: compila en GitHub Actions para Windows y Android64, y la lógica en `src/core` tiene
+> pruebas en Linux. **Todavía no se probó dentro del juego.**
 
 ## Módulos
 
