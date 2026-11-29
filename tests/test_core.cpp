@@ -182,6 +182,15 @@ static void testNewCore() {
     CHECK(small && small->difficulty == "Normal" && !small->demon && small->creator == "Otro");
     CHECK(!parseLevelSearch(body, 999) && !parseLevelSearch("-1", 128) && !parseLevelSearch("", 128));
 
+    // AREDL y EDEL en los extremes: cada dato puede faltar
+    CHECK(extremeRank(873, 61.0, false) == "AREDL #873 - EDEL 61");
+    CHECK(extremeRank(4, 28.63636364, false) == "AREDL #4 - EDEL 29");
+    CHECK(extremeRank(1, 80.0, true) == "AREDL #1 - EDEL 80 (pendiente)");
+    CHECK(extremeRank(15, std::nullopt, true) == "AREDL #15");
+    CHECK(extremeRank(std::nullopt, 94.55, false) == "EDEL 95");
+    CHECK(extremeRank(std::nullopt, std::nullopt, false).empty());
+    CHECK(extremeRank(0, -1.0, false).empty() && extremeRank(7, 500.0, false) == "AREDL #7");
+
     RequestQueue q;
     q.add({128, "a", "A"}, {});
     q.find(128)->info = InfoState::Ready;

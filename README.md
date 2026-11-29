@@ -57,8 +57,10 @@ Los pagos (bits o puntos) no se pierden por cooldown: esperan hasta que entres a
 ## Level requests
 
 Cada pedido se completa con **nombre, creador y dificultad** desde el servidor de GD, de a un nivel
-cada 2 segundos. Los demons suman el tier de [GDDL](https://gdladder.com) y los extremes el puesto en
-[AREDL](https://aredl.net). Se puede apagar en ajustes.
+cada 2 segundos. Los demons suman el tier de [GDDL](https://gdladder.com). Los extremes muestran, en
+su lugar, el puesto en [AREDL](https://aredl.net) y el enjoyment de **EDEL** (de 0 a 100) que publica
+la misma API; "(pendiente)" aparece cuando AREDL lo marca así. Si un nivel no tiene alguno de esos
+datos, se omite. Se puede apagar en ajustes.
 
 **Abrir** y **Al azar** sacan el pedido y abren la búsqueda del juego con ese ID. No funcionan desde
 adentro de un nivel o del editor, para no hacerte perder progreso.

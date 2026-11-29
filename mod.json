@@ -58,7 +58,7 @@
 		"requests-subs-only": { "type": "bool", "name": "Solo subs y mods", "default": false },
 		"requests-notify": { "type": "bool", "name": "Avisar pedidos nuevos", "description": "Nunca avisa mientras estas en un nivel.", "default": true },
 		"requests-fetch-info": { "type": "bool", "name": "Traer datos del nivel", "description": "Nombre, creador y dificultad desde el servidor de GD.", "default": true },
-		"requests-fetch-tiers": { "type": "bool", "name": "Traer tier de los demons", "description": "GDDL, y puesto en AREDL para los extremes.", "default": true },
+		"requests-fetch-tiers": { "type": "bool", "name": "Traer tier de los demons", "description": "Tier de GDDL. En los extremes, puesto en AREDL y enjoyment de EDEL.", "default": true },
 		"requests-reject-missing": { "type": "bool", "name": "Sacar niveles que no existen", "default": false },
 
 		"moderation-title": { "type": "title", "name": "Moderacion" },

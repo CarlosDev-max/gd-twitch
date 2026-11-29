@@ -61,4 +61,15 @@ std::optional<LevelData> parseLevelSearch(std::string_view body, int levelId) {
     return std::nullopt;
 }
 
+std::string extremeRank(std::optional<int> position, std::optional<double> edelEnjoyment, bool edelPending) {
+    std::string out;
+    if (position && *position > 0) out = "AREDL #" + std::to_string(*position);
+    if (edelEnjoyment && *edelEnjoyment >= 0 && *edelEnjoyment <= 100) {
+        if (!out.empty()) out += " - ";
+        out += "EDEL " + std::to_string(static_cast<int>(*edelEnjoyment + .5));
+        if (edelPending) out += " (pendiente)";
+    }
+    return out;
+}
+
 }

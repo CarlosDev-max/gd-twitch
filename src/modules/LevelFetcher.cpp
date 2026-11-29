@@ -77,9 +77,15 @@ void LevelFetcher::fetchRank(int levelId, bool extreme, RequestQueue& queue,
         if (!json) return;
         auto value = json.unwrap();
         if (extreme) {
-            auto position = value["position"].asInt();
-            if (position.isErr()) return;
-            item->rank = fmt::format("AREDL #{}", position.unwrap());
+            // cualquiera de los dos datos puede faltar
+            std::optional<int> position;
+            std::optional<double> enjoyment;
+            if (auto p = value["position"].asInt(); p.isOk()) position = static_cast<int>(p.unwrap());
+            if (auto e = value["edel_enjoyment"].asDouble(); e.isOk()) enjoyment = e.unwrap();
+            bool pending = value["is_edel_pending"].asBool().unwrapOr(false);
+            auto rank = extremeRank(position, enjoyment, pending);
+            if (rank.empty()) return;
+            item->rank = rank;
         } else {
             auto rating = value["Rating"].asDouble();
             if (rating.isErr()) return;

@@ -8,4 +8,4 @@ Tu chat de Twitch dentro de Geometry Dash. Cada modulo se prende y apaga por sep
 
 Por si solo el mod solo lee el chat: no pide cuenta ni contrasena y no escribe mensajes.
 Si conectas la app opcional (Windows), puede responder en el chat y recibir canjes de puntos.
-Para completar los datos de los pedidos consulta el servidor de GD, GDDL y AREDL.
+Para completar los datos de los pedidos consulta el servidor de GD, GDDL y AREDL (puesto y EDEL).
