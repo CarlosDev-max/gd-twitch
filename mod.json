@@ -6,7 +6,7 @@
 	},
 	"id": "carlos.gd-twitch",
 	"name": "GD Twitch",
-	"version": "0.1.0-alpha.1",
+	"version": "0.2.0-alpha.1",
 	"developer": "Carlos",
 	"description": "Chat de Twitch en el juego, efectos que activa el chat y level requests.",
 	"dependencies": {
@@ -21,8 +21,12 @@
 		"module-requests": { "type": "bool", "name": "Level requests", "default": true },
 
 		"chat-title": { "type": "title", "name": "Chat en pantalla" },
-		"chat-position": { "type": "string", "name": "Esquina", "default": "arriba-izquierda", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"] },
-		"chat-max-lines": { "type": "int", "name": "Mensajes visibles", "default": 7, "min": 1, "max": 15 },
+		"chat-position": { "type": "string", "name": "Esquina", "default": "arriba-izquierda", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha", "personalizada"] },
+		"chat-max-lines": { "type": "int", "name": "Renglones visibles", "default": 9, "min": 1, "max": 20 },
+		"chat-lines-per-message": { "type": "int", "name": "Renglones por mensaje", "default": 3, "min": 1, "max": 4 },
+		"chat-width": { "type": "int", "name": "Ancho", "default": 190, "min": 120, "max": 320 },
+		"chat-badges": { "type": "bool", "name": "Mostrar insignias", "description": "LIVE, MOD, VIP y SUB.", "default": true },
+		"overlay-margin": { "type": "int", "name": "Margen de pantalla", "description": "Para que el notch o los bordes no tapen el chat ni el HUD.", "default": 5, "min": 0, "max": 60 },
 		"chat-scale": { "type": "float", "name": "Tamano", "default": 1.0, "min": 0.5, "max": 2.0 },
 		"chat-background": { "type": "int", "name": "Opacidad del fondo", "default": 90, "min": 0, "max": 255 },
 		"chat-fade-seconds": { "type": "int", "name": "Borrar mensajes a los (seg)", "description": "0 = no se borran.", "default": 25, "min": 0, "max": 600 },
@@ -37,6 +41,8 @@
 		"effects-duration": { "type": "int", "name": "Duracion (seg)", "default": 8, "min": 1, "max": 60 },
 		"effects-global-cooldown": { "type": "int", "name": "Cooldown general (seg)", "description": "Solo para !fx.", "default": 15, "min": 0, "max": 600 },
 		"effects-user-cooldown": { "type": "int", "name": "Cooldown por usuario (seg)", "description": "Solo para !fx.", "default": 60, "min": 0, "max": 3600 },
+		"effects-hud": { "type": "bool", "name": "Mostrar efectos activos", "default": true },
+		"effects-hud-position": { "type": "string", "name": "Esquina del contador", "default": "abajo-derecha", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"] },
 		"effects-practice-only": { "type": "bool", "name": "Solo en modo practica", "default": false },
 		"effect-flip": { "type": "bool", "name": "Permitir: flip / voltear", "default": true },
 		"effect-mirror": { "type": "bool", "name": "Permitir: mirror / espejo", "default": true },
@@ -50,6 +56,19 @@
 		"requests-max-queue": { "type": "int", "name": "Largo maximo de la cola", "default": 50, "min": 1, "max": 200 },
 		"requests-max-per-user": { "type": "int", "name": "Pedidos por usuario", "default": 2, "min": 1, "max": 20 },
 		"requests-subs-only": { "type": "bool", "name": "Solo subs y mods", "default": false },
-		"requests-notify": { "type": "bool", "name": "Avisar pedidos nuevos", "description": "Nunca avisa mientras estas en un nivel.", "default": true }
+		"requests-notify": { "type": "bool", "name": "Avisar pedidos nuevos", "description": "Nunca avisa mientras estas en un nivel.", "default": true },
+		"requests-fetch-info": { "type": "bool", "name": "Traer datos del nivel", "description": "Nombre, creador y dificultad desde el servidor de GD.", "default": true },
+		"requests-fetch-tiers": { "type": "bool", "name": "Traer tier de los demons", "description": "GDDL, y puesto en AREDL para los extremes.", "default": true },
+		"requests-reject-missing": { "type": "bool", "name": "Sacar niveles que no existen", "default": false },
+
+		"moderation-title": { "type": "title", "name": "Moderacion" },
+		"blocked-users": { "type": "string", "name": "Usuarios bloqueados", "description": "Separados por coma. No aparecen en el chat ni pueden pedir niveles o efectos.", "default": "" },
+		"blocked-words": { "type": "string", "name": "Palabras bloqueadas", "description": "Palabras o frases separadas por coma. Esos mensajes no se muestran.", "default": "" },
+		"hide-links": { "type": "bool", "name": "Ocultar mensajes con links", "description": "No aplica a vos ni a tus mods.", "default": true },
+
+		"app-title": { "type": "title", "name": "App opcional (PC)" },
+		"app-enabled": { "type": "bool", "name": "Usar la app", "default": false },
+		"app-token": { "type": "string", "name": "Codigo de vinculacion", "description": "Copialo desde la app. No lo muestres en el directo.", "default": "" },
+		"app-port": { "type": "int", "name": "Puerto", "default": 47832, "min": 1024, "max": 65535 }
 	}
 }

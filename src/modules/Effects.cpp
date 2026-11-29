@@ -1,5 +1,6 @@
 #include "Effects.hpp"
 #include "../App.hpp"
+#include "../core/Layout.hpp"
 #include "../core/Text.hpp"
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/ui/Notification.hpp>
@@ -31,17 +32,104 @@ void Effects::announce(EffectRequest const& r) {
     Notification::create(name + " activo: " + effectInfo(r.effect).alias, NotificationIcon::Info, 1.5f)->show();
 }
 
+void Effects::onDisable() {
+    m_engine.reset();
+    m_hud.destroy();
+    m_hudText.clear();
+}
+
+void Effects::setPaused(bool paused) {
+    m_engine.setPaused(paused);
+    Notification::create(paused ? "Efectos frenados" : "Efectos reanudados",
+        paused ? NotificationIcon::Warning : NotificationIcon::Success)->show();
+}
+
+void Effects::test(Effect effect) {
+    char const* problem = nullptr;
+    if (!this->enabled()) problem = "Primero prende el modulo Efectos";
+    else if (!PlayLayer::get()) problem = "Entra a un nivel y proba desde la pausa";
+    else if (settingBool("effects-practice-only") && !PlayLayer::get()->m_isPracticeMode)
+        problem = "Los efectos estan solo para modo practica";
+    else if (!m_engine.force(effect, settingInt("effects-duration"))) problem = "Los efectos estan frenados";
+    Notification::create(problem ? problem : "Listo: reanuda el nivel para verlo",
+        problem ? NotificationIcon::Warning : NotificationIcon::Success)->show();
+}
+
+void Effects::submit(EffectRequest const& request, EffectRules const& current) {
+    auto layer = PlayLayer::get();
+    bool canApply = layer && !m_levelDone && (!settingBool("effects-practice-only") || layer->m_isPracticeMode);
+    if (m_engine.submit(request, current, nowSeconds(), canApply)) this->announce(request);
+}
+
+bool Effects::redeem(EffectRequest const& request) {
+    auto current = rules();
+    if (!this->enabled() || !current.allowed[static_cast<size_t>(request.effect)]) return false;
+    if (m_engine.pending() >= EffectEngine::kMaxPending) return false;
+    this->submit(request, current);
+    return true;
+}
+
+void Effects::onTick() {
+    this->drawHud();
+}
+
+// Lista de efectos activos con el tiempo que les queda
+void Effects::drawHud() {
+    std::vector<std::string> lines;
+    if (settingBool("effects-hud") && PlayLayer::get()) {
+        for (size_t i = 0; i < kEffectCount; ++i) {
+            auto e = static_cast<Effect>(i);
+            if (m_engine.active(e))
+                lines.push_back(fmt::format("{} {}s", effectInfo(e).alias, static_cast<int>(m_engine.remaining(e) + .99)));
+        }
+        if (auto waiting = m_engine.pending()) {
+            auto const& next = m_engine.pendingRequests().front();
+            lines.push_back(fmt::format("en espera: {} (sigue {})", waiting, effectInfo(next.effect).alias));
+        }
+        if (m_engine.paused()) lines.push_back("EFECTOS FRENADOS");
+    }
+    auto position = settingString("effects-hud-position");
+    std::string key = position + std::to_string(settingInt("overlay-margin"));
+    for (auto& line : lines) key += '\n' + line;
+    if (key == m_hudText && !m_hud.lost()) return;  // sin cambios: no se redibuja
+    m_hudText = key;
+
+    auto panel = m_hud.clear();
+    if (lines.empty()) return;
+    constexpr float kWidth = 130.f, kLine = 12.f;
+    float height = lines.size() * kLine + 6.f;
+    panel->addChild(CCLayerColor::create(ccc4(0, 0, 0, 110), kWidth, height));
+    for (size_t i = 0; i < lines.size(); ++i) {
+        auto label = CCLabelBMFont::create(lines[i].c_str(), "bigFont.fnt");
+        label->limitLabelWidth(kWidth - 8.f, .3f, .1f);
+        label->setPosition({kWidth / 2, height - 3.f - kLine * (i + .5f)});
+        panel->addChild(label);
+    }
+    auto win = CCDirector::get()->getWinSize();
+    auto at = layout::place(win.width, win.height, kWidth, height, settingInt("overlay-margin"),
+        position.ends_with("derecha") ? 1.f : 0.f, position.starts_with("arriba") ? 1.f : 0.f);
+    if (position.starts_with("arriba")) at.y = std::max(0.f, at.y - 20.f);
+    panel->setPosition({at.x, at.y});
+}
+
 void Effects::onChat(ChatMessage const& msg) {
+    if (msg.canModerate()) {
+        auto words = text::words(msg.text);
+        auto command = words.empty() ? std::string() : text::lower(words[0]);
+        if (command == "!fxstop") return this->setPaused(true);
+        if (command == "!fxstart") return this->setPaused(false);
+    }
     auto current = rules();
     if (!msg.rewardId.empty() && msg.rewardId != current.rewardId) {
         m_lastRewardId = msg.rewardId;
         log::info("Canje de puntos con texto, ID: {}", msg.rewardId);
     }
-    auto request = readEffectRequest(msg, current);
-    if (!request) return;
-    auto layer = PlayLayer::get();
-    bool canApply = layer && !m_levelDone && (!settingBool("effects-practice-only") || layer->m_isPracticeMode);
-    if (m_engine.submit(*request, current, nowSeconds(), canApply)) this->announce(*request);
+    // con la app conectada los canjes llegan por ahí: no hay que contarlos dos veces
+    if (App::get().appConnected()) {
+        if (!msg.rewardId.empty()) return;
+        current.rewardId.clear();
+    }
+    if (auto request = readEffectRequest(msg, current)) this->submit(*request, current);
 }
 
 void Effects::restore(PlayLayer* layer, EffectVisuals& v) {

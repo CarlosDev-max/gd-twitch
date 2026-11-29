@@ -1,6 +1,7 @@
 #include "ChatOverlay.hpp"
+#include "../App.hpp"
+#include "../core/Layout.hpp"
 #include "../core/Text.hpp"
-#include <Geode/ui/OverlayManager.hpp>
 #include <charconv>
 
 using namespace geode::prelude;
@@ -17,23 +18,26 @@ static ccColor3B parseColor(std::string const& hex) {
     return {channel(value >> 16), channel(value >> 8), channel(value)};
 }
 
-static bool isHiddenUser(std::string const& login) {
-    auto list = text::lower(settingString("chat-hidden-users"));
-    for (auto& c : list)
-        if (c == ',') c = ' ';
-    for (auto& name : text::words(list))
-        if (name == login) return true;
-    return false;
-}
-
 void ChatOverlay::onChat(ChatMessage const& msg) {
     if (settingBool("chat-hide-commands") && msg.text.starts_with('!')) return;
-    if (isHiddenUser(msg.login)) return;
-    auto body = text::truncate(text::toAscii(msg.text), 70);
+    auto& filters = App::get().filters();
+    if (moderation::isListedUser(filters.hiddenUsers, msg.login)) return;
+    if (moderation::containsBlocked(filters.words, msg.text)
+        || moderation::containsBlocked(filters.words, msg.displayName)) return;
+    if (filters.hideLinks && !msg.canModerate() && moderation::containsLink(msg.text)) return;
+
+    auto body = text::truncate(text::toAscii(msg.text), 200);
     if (text::words(body).empty()) return;  // solo emojis u otro alfabeto
     auto name = text::toAscii(msg.displayName);
     if (name.empty()) name = msg.login;
-    m_lines.push_back({msg.id, msg.login, name, body, parseColor(msg.color), std::chrono::steady_clock::now()});
+
+    Line line{msg.id, msg.login, name, body, "", parseColor(msg.color), {255, 255, 255}, std::chrono::steady_clock::now()};
+    if (msg.broadcaster) line.badge = "[LIVE]", line.badgeColor = {255, 80, 80};
+    else if (msg.moderator) line.badge = "[MOD]", line.badgeColor = {90, 220, 110};
+    else if (msg.vip) line.badge = "[VIP]", line.badgeColor = {255, 110, 200};
+    else if (msg.subscriber) line.badge = "[SUB]", line.badgeColor = {180, 140, 255};
+
+    m_lines.push_back(std::move(line));
     while (m_lines.size() > 15) m_lines.pop_front();
     m_dirty = true;
 }
@@ -51,28 +55,42 @@ void ChatOverlay::onClearAll() {
 
 void ChatOverlay::onDisable() {
     m_lines.clear();
-    if (m_panel) m_panel->removeFromParent();
-    m_panel = nullptr;
+    m_panel.destroy();
+    m_moving = false;
+}
+
+void ChatOverlay::setMoving(bool moving) {
+    m_moving = moving;
+    m_dirty = true;
+    m_lastBuild = {};
+    if (moving) this->rebuild();
+}
+
+void ChatOverlay::dragBy(CCPoint delta) {
+    auto win = CCDirector::get()->getWinSize();
+    auto f = layout::fraction(win.width, win.height, m_size.width, m_size.height, settingInt("overlay-margin"),
+                              {m_position.x + delta.x, m_position.y + delta.y});
+    Mod::get()->setSavedValue<double>("chat-x", f.x);
+    Mod::get()->setSavedValue<double>("chat-y", f.y);
+    if (settingString("chat-position") != "personalizada")
+        Mod::get()->setSettingValue<std::string>("chat-position", "personalizada");
+    this->rebuild();
 }
 
 void ChatOverlay::onTick() {
     auto now = std::chrono::steady_clock::now();
-    if (int fade = settingInt("chat-fade-seconds"); fade > 0) {
+    if (int fade = settingInt("chat-fade-seconds"); fade > 0 && !m_moving) {
         while (!m_lines.empty() && now - m_lines.front().at > std::chrono::seconds(fade)) {
             m_lines.pop_front();
             m_dirty = true;
         }
     }
-    bool hidden = settingBool("chat-hide-in-level") && PlayLayer::get();
+    bool hidden = !m_moving && settingBool("chat-hide-in-level") && PlayLayer::get();
     if (hidden != m_hidden) {
         m_hidden = hidden;
         m_dirty = true;
     }
-    // Geode vacía el overlay al recargar texturas: hay que volver a crearlo
-    if (m_panel && !m_panel->getParent()) {
-        m_panel = nullptr;
-        m_dirty = true;
-    }
+    if (m_panel.lost()) m_dirty = true;
     // como mucho 10 redibujados por segundo, aunque el chat vaya rapidísimo
     if (m_dirty && now - m_lastBuild >= std::chrono::milliseconds(100)) {
         m_lastBuild = now;
@@ -82,58 +100,88 @@ void ChatOverlay::onTick() {
 }
 
 void ChatOverlay::rebuild() {
-    if (!m_panel) {
-        m_panel = CCNode::create();
-        m_panel->setID("chat-panel"_spr);
-        OverlayManager::get()->addChild(m_panel);
+    auto panel = m_panel.clear();
+    if (m_hidden || (m_lines.empty() && !m_moving)) return;
+
+    constexpr float kLine = 11.f, kPad = 4.f, kFont = .55f;
+    float width = static_cast<float>(settingInt("chat-width"));
+    size_t perMessage = settingInt("chat-lines-per-message");
+    size_t maxRows = settingInt("chat-max-lines");
+    bool badges = settingBool("chat-badges");
+
+    std::deque<Line> sample;
+    if (m_moving && m_lines.empty()) {
+        sample.push_back({"", "", "Ejemplo", "Arrastra para mover el chat", "[MOD]",
+                          {255, 200, 60}, {90, 220, 110}, {}});
+        sample.push_back({"", "", "Otro", "Asi se van a ver los mensajes", "", {120, 200, 255}, {}, {}});
     }
-    m_panel->removeAllChildren();
-    if (m_hidden || m_lines.empty()) return;
+    auto const& source = sample.empty() ? m_lines : sample;
 
-    constexpr float kWidth = 190.f, kLine = 11.f, kPad = 4.f;
-    size_t count = std::min<size_t>(m_lines.size(), settingInt("chat-max-lines"));
-    float height = count * kLine + kPad * 2;
-    float scale = static_cast<float>(Mod::get()->getSettingValue<double>("chat-scale"));
+    // se arma de abajo hacia arriba: entran los mensajes más nuevos que quepan
+    auto content = CCNode::create();
+    auto measure = CCLabelBMFont::create("", "chatFont.fnt");
+    size_t rows = 0;
+    for (auto it = source.rbegin(); it != source.rend() && rows < maxRows; ++it) {
+        auto const& message = *it;
+        std::vector<CCLabelBMFont*> header;
+        float indent = kPad;
+        auto addHeader = [&](std::string const& value, ccColor3B color, float limit) {
+            auto label = CCLabelBMFont::create(value.c_str(), "chatFont.fnt");
+            label->setAnchorPoint({0.f, .5f});
+            label->setColor(color);
+            label->limitLabelWidth(limit, kFont, .1f);
+            label->setPositionX(indent);
+            indent += label->getScaledContentSize().width + 3.f;
+            header.push_back(label);
+        };
+        if (badges && !message.badge.empty()) addHeader(message.badge, message.badgeColor, width * .2f);
+        addHeader(message.name + ":", message.color, width * .4f);
 
-    auto bg = CCLayerColor::create(
-        ccc4(0, 0, 0, static_cast<GLubyte>(settingInt("chat-background"))), kWidth, height);
-    m_panel->addChild(bg);
-
-    for (size_t i = 0; i < count; ++i) {
-        auto& line = m_lines[m_lines.size() - count + i];
-        float y = height - kPad - kLine * (i + .5f);
-
-        auto name = CCLabelBMFont::create((line.name + ":").c_str(), "chatFont.fnt");
-        name->setAnchorPoint({0.f, .5f});
-        name->setPosition({kPad, y});
-        name->setColor(line.color);
-        name->setScale(.55f);
-        name->limitLabelWidth(kWidth * .4f, .55f, .1f);
-        m_panel->addChild(name);
-
-        float x = kPad + name->getScaledContentSize().width + 3.f;
-        float room = kWidth - kPad - x;
-        auto body = line.text;
-        auto label = CCLabelBMFont::create(body.c_str(), "chatFont.fnt");
-        label->setScale(.55f);
-        while (label->getScaledContentSize().width > room && body.size() > 8) {
-            body = text::truncate(body, body.size() - 3);
-            label->setString(body.c_str());
+        // la primera línea va después del nombre; las siguientes ocupan todo el ancho
+        auto lines = layout::wrap(message.text, std::min(perMessage, maxRows - rows),
+            [&](size_t index, std::string const& value) {
+                measure->setString(value.c_str());
+                float room = width - kPad - (index == 0 ? indent : kPad + 6.f);
+                return measure->getContentSize().width * kFont <= room;
+            });
+        for (size_t i = 0; i < lines.size(); ++i) {
+            float y = kPad + kLine * (rows + (lines.size() - 1 - i) + .5f);
+            auto label = CCLabelBMFont::create(lines[i].c_str(), "chatFont.fnt");
+            label->setAnchorPoint({0.f, .5f});
+            label->setScale(kFont);
+            label->setPosition({i == 0 ? indent : kPad + 6.f, y});
+            content->addChild(label);
+            if (i == 0)
+                for (auto part : header) {
+                    part->setPositionY(y);
+                    content->addChild(part);
+                }
         }
-        label->setAnchorPoint({0.f, .5f});
-        label->setPosition({x, y});
-        m_panel->addChild(label);
+        rows += lines.size();
     }
+
+    float height = rows * kLine + kPad * 2;
+    float scale = static_cast<float>(Mod::get()->getSettingValue<double>("chat-scale"));
+    auto alpha = static_cast<GLubyte>(settingInt("chat-background"));
+    if (m_moving) alpha = std::max<GLubyte>(alpha, 160);
+    panel->addChild(CCLayerColor::create(ccc4(0, 0, 0, alpha), width, height));
+    panel->addChild(content);
 
     auto win = CCDirector::get()->getWinSize();
     auto corner = settingString("chat-position");
-    bool right = corner.ends_with("derecha"), top = corner.starts_with("arriba");
-    m_panel->setScale(scale);
-    // se deja un margen arriba para no tapar la barra de progreso
-    m_panel->setPosition({
-        right ? win.width - kWidth * scale - 5.f : 5.f,
-        top ? win.height - height * scale - 25.f : 5.f,
-    });
+    float fx = corner.ends_with("derecha") ? 1.f : 0.f;
+    float fy = corner.starts_with("arriba") ? 1.f : 0.f;
+    if (corner == "personalizada") {
+        fx = static_cast<float>(Mod::get()->getSavedValue<double>("chat-x", 0.0));
+        fy = static_cast<float>(Mod::get()->getSavedValue<double>("chat-y", 0.5));
+    }
+    m_size = {width * scale, height * scale};
+    auto at = layout::place(win.width, win.height, m_size.width, m_size.height, settingInt("overlay-margin"), fx, fy);
+    // arriba se deja lugar para no tapar la barra de progreso
+    if (corner.starts_with("arriba")) at.y = std::max(0.f, at.y - 20.f);
+    m_position = {at.x, at.y};
+    panel->setScale(scale);
+    panel->setPosition(m_position);
 }
 
 }

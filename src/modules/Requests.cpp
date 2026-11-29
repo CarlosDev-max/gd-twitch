@@ -1,4 +1,5 @@
 #include "Requests.hpp"
+#include "../App.hpp"
 #include "../core/Text.hpp"
 #include <Geode/ui/Notification.hpp>
 
@@ -8,12 +9,15 @@ namespace gdt {
 
 void Requests::load() {
     m_queue.deserialize(Mod::get()->getSavedValue<std::string>("request-queue", ""));
+    m_queue.deserializeBlocked(Mod::get()->getSavedValue<std::string>("blocked-levels", ""));
     m_queue.open = Mod::get()->getSavedValue<bool>("requests-open", true);
+    m_onInfo = [this](int levelId) { this->infoChanged(levelId); };
 }
 
 void Requests::save() {
     ++m_revision;
     Mod::get()->setSavedValue<std::string>("request-queue", m_queue.serialize());
+    Mod::get()->setSavedValue<std::string>("blocked-levels", m_queue.serializeBlocked());
     Mod::get()->setSavedValue<bool>("requests-open", m_queue.open);
 }
 
@@ -24,12 +28,65 @@ void Requests::setOpen(bool open) {
 void Requests::remove(int levelId) {
     if (m_queue.take(levelId)) this->save();
 }
+void Requests::block(int levelId) {
+    m_queue.block(levelId);
+    this->save();
+}
+void Requests::unblockAll() {
+    m_queue.unblockAll();
+    this->save();
+}
 void Requests::clear() {
     m_queue.clear();
     this->save();
 }
 void Requests::onClearUser(std::string const& login) {
     if (m_queue.removeAllOf(login)) this->save();
+}
+
+void Requests::onTick() {
+    if (settingBool("requests-fetch-info")) m_fetcher.tick(m_queue, m_onInfo);
+}
+
+void Requests::infoChanged(int levelId) {
+    auto item = m_queue.find(levelId);
+    if (item && item->info == InfoState::Missing && settingBool("requests-reject-missing")) {
+        App::get().reply(fmt::format("@{} el nivel {} no existe, lo saque de la cola", item->login, levelId), "");
+        m_queue.take(levelId);
+    }
+    this->save();
+}
+
+bool Requests::submit(std::string const& login, std::string const& name, std::string const& input,
+                      std::string const& replyTo, bool paid) {
+    auto answer = [&](std::string const& message) {
+        App::get().reply("@" + login + " " + message, replyTo);
+    };
+    auto words = text::words(input);
+    auto levelId = words.empty() ? std::nullopt : RequestQueue::parseLevelId(words[0]);
+    if (!levelId) {
+        answer("manda solo el ID del nivel, por ejemplo: !req 128");
+        return false;
+    }
+    LevelRequest request{*levelId, login, name};
+    RequestRules rules{
+        static_cast<size_t>(settingInt("requests-max-queue")),
+        paid ? 0 : static_cast<size_t>(settingInt("requests-max-per-user")),
+    };
+    switch (m_queue.add(std::move(request), rules)) {
+        case AddResult::Added: break;
+        case AddResult::Closed: answer("la cola esta cerrada"); return false;
+        case AddResult::Duplicate: answer("ese nivel ya esta en la cola"); return false;
+        case AddResult::QueueFull: answer("la cola esta llena"); return false;
+        case AddResult::UserLimit: answer("ya tenes el maximo de pedidos en la cola"); return false;
+        case AddResult::Blocked: answer("ese nivel esta bloqueado"); return false;
+    }
+    this->save();
+    answer(fmt::format("agregue el nivel {} (lugar {})", *levelId, m_queue.items().size()));
+    if (settingBool("requests-notify") && !PlayLayer::get()) {
+        Notification::create(fmt::format("{} pidio el nivel {}", name, *levelId), NotificationIcon::Info)->show();
+    }
+    return true;
 }
 
 void Requests::onChat(ChatMessage const& msg) {
@@ -42,41 +99,43 @@ void Requests::onChat(ChatMessage const& msg) {
         return;
     }
     if (msg.canModerate()) {
+        auto target = words.size() >= 2 ? RequestQueue::parseLevelId(words[1]) : std::nullopt;
         if (cmd == "!reqopen") return this->setOpen(true);
         if (cmd == "!reqclose") return this->setOpen(false);
         if (cmd == "!reqclear") return this->clear();
-        if (cmd == "!reqdel" && words.size() >= 2) {
-            if (auto levelId = RequestQueue::parseLevelId(words[1])) this->remove(*levelId);
+        if (cmd == "!reqdel") { if (target) this->remove(*target); return; }
+        if (cmd == "!reqban") { if (target) this->block(*target); return; }
+        if (cmd == "!requnban") {
+            if (target) m_queue.unblock(*target), this->save();
             return;
         }
     }
     if ((cmd != "!req" && cmd != "!request") || words.size() < 2) return;
     if (settingBool("requests-subs-only") && !msg.subscriber && !msg.canModerate()) return;
-    auto levelId = RequestQueue::parseLevelId(words[1]);
-    if (!levelId) return;
 
     auto name = text::toAscii(msg.displayName);
     if (name.empty()) name = msg.login;
-    RequestRules rules{
-        static_cast<size_t>(settingInt("requests-max-queue")),
-        static_cast<size_t>(settingInt("requests-max-per-user")),
-    };
-    if (m_queue.add({*levelId, msg.login, name}, rules) != AddResult::Added) return;
-    this->save();
-    if (settingBool("requests-notify") && !PlayLayer::get()) {
-        Notification::create(fmt::format("{} pidio el nivel {}", name, *levelId), NotificationIcon::Info)->show();
-    }
+    this->submit(msg.login, name, words[1], msg.id, false);
+}
+
+bool Requests::canPlay() {
+    // cambiar de escena en un nivel o en el editor puede hacer perder progreso
+    if (!PlayLayer::get() && !LevelEditorLayer::get()) return true;
+    Notification::create("Primero sali del nivel", NotificationIcon::Warning)->show();
+    return false;
 }
 
 void Requests::play(int levelId) {
-    // cambiar de escena en un nivel o en el editor puede hacer perder progreso
-    if (PlayLayer::get() || LevelEditorLayer::get()) {
-        Notification::create("Primero sali del nivel", NotificationIcon::Warning)->show();
-        return;
-    }
+    if (!this->canPlay()) return;
     this->remove(levelId);
     auto search = GJSearchObject::create(SearchType::Search, std::to_string(levelId));
     CCDirector::get()->replaceScene(CCTransitionFade::create(.5f, LevelBrowserLayer::scene(search)));
+}
+
+void Requests::playRandom() {
+    auto const& items = m_queue.items();
+    if (items.empty()) return;
+    this->play(items[random::generate(size_t{0}, items.size())].levelId);
 }
 
 }

@@ -1,5 +1,6 @@
 #pragma once
 #include "Module.hpp"
+#include "OverlayPanel.hpp"
 #include <chrono>
 #include <deque>
 
@@ -15,17 +16,24 @@ namespace gdt {
         void onClearAll() override;
         void onClearMessage(std::string const& id) override;
         void markDirty() { m_dirty = true; }
+        // Mientras se acomoda con el dedo o el mouse: siempre visible y con texto de ejemplo
+        void setMoving(bool moving);
+        void dragBy(cocos2d::CCPoint delta);
     private:
         struct Line {
             std::string id, login, name, text;
-            cocos2d::ccColor3B color;
+            std::string badge;
+            cocos2d::ccColor3B color, badgeColor;
             std::chrono::steady_clock::time_point at;
         };
         void rebuild();
         std::deque<Line> m_lines;
-        geode::Ref<cocos2d::CCNode> m_panel;
+        OverlayPanel m_panel;
+        cocos2d::CCPoint m_position;
+        cocos2d::CCSize m_size;
         std::chrono::steady_clock::time_point m_lastBuild{};
         bool m_dirty = false;
         bool m_hidden = false;
+        bool m_moving = false;
     };
 }

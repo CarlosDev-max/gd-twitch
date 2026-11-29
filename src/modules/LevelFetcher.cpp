@@ -1,0 +1,87 @@
+#include "LevelFetcher.hpp"
+#include "Module.hpp"
+
+using namespace geode::prelude;
+
+namespace gdt {
+
+void LevelFetcher::cancel() {
+    m_search.cancel();
+    m_rank.cancel();
+    m_busy = false;
+}
+
+void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)> const& changed) {
+    auto now = std::chrono::steady_clock::now();
+    if (m_busy || now - m_last < std::chrono::seconds(2)) return;
+
+    int levelId = 0;
+    for (auto const& item : queue.items()) {
+        if (item.info != InfoState::Pending) continue;
+        if (auto it = m_retryAfter.find(item.levelId); it != m_retryAfter.end() && now < it->second) continue;
+        levelId = item.levelId;
+        break;
+    }
+    if (!levelId) return;
+    m_busy = true;
+    m_last = now;
+
+    auto request = web::WebRequest();
+    request.userAgent("")  // el servidor de GD rechaza otros user agents
+        .header("Content-Type", "application/x-www-form-urlencoded")
+        .bodyString(fmt::format("type=0&str={}&secret=Wmfd2893gb7", levelId))
+        .timeout(std::chrono::seconds(10));
+
+    // `queue` y `changed` viven tanto como el módulo, que nunca se destruye
+    m_search.spawn(request.post("https://www.boomlings.com/database/getGJLevels21.php"),
+        [this, levelId, &queue, &changed](web::WebResponse response) {
+            m_busy = false;
+            auto body = response.string().unwrapOr("");
+            auto data = response.ok() ? parseLevelSearch(body, levelId) : std::nullopt;
+            auto item = queue.find(levelId);
+            if (!item) return;  // ya lo sacaron de la cola
+            if (data) {
+                item->info = InfoState::Ready;
+                item->name = data->name;
+                item->creator = data->creator;
+                item->difficulty = data->difficulty;
+                bool demon = data->demon, extreme = data->extreme;
+                changed(levelId);
+                if (demon && settingBool("requests-fetch-tiers")) this->fetchRank(levelId, extreme, queue, changed);
+            } else if (response.ok() && body == "-1") {
+                item->info = InfoState::Missing;
+                changed(levelId);
+            } else {
+                log::warn("No se pudieron pedir los datos del nivel {} (codigo {})", levelId, response.code());
+                m_retryAfter[levelId] = std::chrono::steady_clock::now() + std::chrono::seconds(60);
+            }
+        });
+}
+
+void LevelFetcher::fetchRank(int levelId, bool extreme, RequestQueue& queue,
+                             geode::Function<void(int)> const& changed) {
+    auto url = extreme
+        ? fmt::format("https://api.aredl.net/v2/api/aredl/levels/{}", levelId)
+        : fmt::format("https://gdladder.com/api/levels/{}", levelId);
+    auto request = web::WebRequest();
+    request.timeout(std::chrono::seconds(10));
+    m_rank.spawn(request.get(url), [levelId, extreme, &queue, &changed](web::WebResponse response) {
+        auto item = queue.find(levelId);
+        if (!item || !response.ok()) return;  // el tier es un extra: si falla, se omite
+        auto json = response.json();
+        if (!json) return;
+        auto value = json.unwrap();
+        if (extreme) {
+            auto position = value["position"].asInt();
+            if (position.isErr()) return;
+            item->rank = fmt::format("AREDL #{}", position.unwrap());
+        } else {
+            auto rating = value["Rating"].asDouble();
+            if (rating.isErr()) return;
+            item->rank = fmt::format("GDDL tier {}", static_cast<int>(rating.unwrap() + .5));
+        }
+        changed(levelId);
+    });
+}
+
+}

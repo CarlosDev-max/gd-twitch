@@ -18,14 +18,24 @@ void App::init() {
     if (m_ready) return;
     m_ready = true;
     requests.load();
-    for (auto module : this->modules()) {
-        listenForSettingChanges<bool>(module->settingKey(), [](bool) { App::get().reconcile(); });
-    }
-    listenForSettingChanges<std::string>("channel", [](std::string) { App::get().reconcile(); });
+    this->loadFilters();
     listenForAllSettingChanges([](std::string_view key, std::shared_ptr<SettingV3>) {
-        if (key.starts_with("chat-")) App::get().chat.markDirty();
+        auto& app = App::get();
+        app.loadFilters();
+        app.chat.markDirty();
+        if (key.starts_with("module-") || key.starts_with("app-") || key == "channel") {
+            // en el próximo frame, cuando el valor nuevo ya está guardado
+            queueInMainThread([] { App::get().reconcile(); });
+        }
     });
     this->reconcile();
+}
+
+void App::loadFilters() {
+    m_filters.hiddenUsers = moderation::parseList(settingString("chat-hidden-users"));
+    m_filters.blockedUsers = moderation::parseList(settingString("blocked-users"));
+    m_filters.words = moderation::parseList(settingString("blocked-words"));
+    m_filters.hideLinks = settingBool("hide-links");
 }
 
 void App::reconcile() {
@@ -35,25 +45,80 @@ void App::reconcile() {
         needed |= module->enabled();
     }
     auto channel = needed ? text::normalizeChannel(settingString("channel")) : "";
-    if (channel == m_channel) return;
-    if (!m_channel.empty()) chat.onClearAll();
-    m_channel = channel;
-    channel.empty() ? m_client.stop() : m_client.start(channel);
+    if (channel != m_channel) {
+        if (!m_channel.empty()) chat.onClearAll();
+        m_channel = channel;
+        channel.empty() ? m_client.stop() : m_client.start(channel);
+    }
+
+    auto token = settingString("app-token");
+    auto port = std::to_string(settingInt("app-port"));
+    std::string key;
+    if (settingBool("app-enabled") && !token.empty() && !channel.empty()) key = port + '\n' + token + '\n' + channel;
+    if (key == m_bridgeKey) return;
+    m_bridgeKey = key;
+    if (key.empty()) return m_bridge.stop();
+    bridge::Options options;
+    options.port = port;
+    options.token = token;
+    options.channel = channel;
+    m_bridge.start(options);
+}
+
+void App::dispatchChat(ChatMessage const& msg) {
+    if (!msg.broadcaster && moderation::isListedUser(m_filters.blockedUsers, msg.login)) return;
+    for (auto module : this->modules())
+        if (module->enabled()) module->onChat(msg);
+}
+
+void App::handleRedeem(bridge::Redeem const& redeem) {
+    if (moderation::isListedUser(m_filters.blockedUsers, redeem.login)) return;
+    auto name = text::toAscii(redeem.displayName);
+    if (name.empty()) name = redeem.login;
+    auto fail = [&](char const* why) {
+        this->reply("@" + redeem.login + " " + why + ", pedile al streamer que te devuelva los puntos", "");
+    };
+
+    if (redeem.action == "request") {
+        if (!requests.enabled()) return fail("los pedidos estan apagados");
+        if (!requests.submit(redeem.login, name, redeem.input, "", true)) fail("el pedido no entro");
+        return;
+    }
+    if (!redeem.action.starts_with("effect:")) return;
+    auto wanted = redeem.action.substr(7);
+    std::optional<Effect> effect = parseEffect(wanted);
+    if (wanted == "viewer") {  // el espectador escribe cuál quiere
+        for (auto& word : text::words(redeem.input))
+            if ((effect = parseEffect(word))) break;
+    }
+    if (!effect || !effects.redeem({*effect, redeem.login, name, true})) fail("ese efecto no esta disponible");
 }
 
 void App::tick() {
     if (!m_ready) return;
+#ifdef GEODE_IS_ANDROID
+    // Al volver de segundo plano la conexión suele haber quedado muerta: se reabre en el acto
+    auto now = std::chrono::system_clock::now();
+    if (m_lastTick.time_since_epoch().count() && now - m_lastTick > std::chrono::seconds(10) && !m_channel.empty())
+        m_client.start(m_channel);
+    m_lastTick = now;
+#endif
     for (auto& event : m_client.poll()) {
+        if (event.type == TwitchEvent::Type::Chat) {
+            this->dispatchChat(event.chat);
+            continue;
+        }
         for (auto module : this->modules()) {
             if (!module->enabled()) continue;
             switch (event.type) {
-                case TwitchEvent::Type::Chat: module->onChat(event.chat); break;
                 case TwitchEvent::Type::ClearUser: module->onClearUser(event.target); break;
                 case TwitchEvent::Type::ClearAll: module->onClearAll(); break;
                 case TwitchEvent::Type::ClearMessage: module->onClearMessage(event.target); break;
+                case TwitchEvent::Type::Chat: break;
             }
         }
     }
+    for (auto& redeem : m_bridge.poll()) this->handleRedeem(redeem);
     for (auto module : this->modules())
         if (module->enabled()) module->onTick();
 }
@@ -66,6 +131,17 @@ std::string App::statusText() const {
         case ConnState::Connected: return "Conectado a #" + m_channel;
         case ConnState::Retrying: return "Sin conexion, reintentando...";
         default: return "Desconectado";
+    }
+}
+
+std::string App::appStatusText() const {
+    if (!settingBool("app-enabled")) return "Apagada";
+    if (settingString("app-token").empty()) return "Falta el codigo de vinculacion";
+    switch (m_bridge.state()) {
+        case bridge::State::Connected: return "Conectada";
+        case bridge::State::Connecting: return "Buscando la app... (esta abierta?)";
+        case bridge::State::Denied: return "La app rechazo el codigo o el canal";
+        default: return "Desconectada";
     }
 }
 
