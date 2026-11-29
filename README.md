@@ -1,3 +1,4 @@
+HECHO CON INTELIGENCIA ARTIFICIAL GENERATIVA
 # GD Twitch (v0.1.0)
 
 Mod de Geode (GD 2.2091, Geode 6) para Windows y Android64.
@@ -80,3 +81,4 @@ Para sumar un módulo: heredar de `Module`, agregar `module-<id>` en `mod.json` 
 
 Todavía no existe. Serviría para lo que necesita iniciar sesión con Twitch: responder en el chat,
 leer canjes sin texto, crear encuestas y predicciones. El mod tiene que seguir funcionando sin ella.
+HECHO CON INTELIGENCIA ARTIFICIAL GENERATIVA
