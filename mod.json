@@ -6,7 +6,7 @@
 	},
 	"id": "carlos.gd-twitch",
 	"name": "GD Twitch",
-	"version": "v0.1.0",
+	"version": "0.1.0-alpha.1",
 	"developer": "Carlos",
 	"description": "Chat de Twitch en el juego, efectos que activa el chat y level requests.",
 	"dependencies": {
