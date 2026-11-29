@@ -1,4 +1,4 @@
-name: Compilar mod
+name: Compilar
 on:
   push:
   workflow_dispatch:
@@ -8,7 +8,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: sh tests/run.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Logica del mod
+        run: sh tests/run.sh
+      - name: Pruebas de la app
+        working-directory: app
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: 1
+        run: npm ci && npm test
+      - name: El cliente del mod contra el servidor de la app
+        run: |
+          g++ -std=c++20 -O1 -pthread tests/bridge_probe.cpp src/core/Bridge.cpp src/core/Net.cpp -o bridge_probe
+          timeout 60 node tests/e2e.mjs ./bridge_probe
 
   build:
     strategy:
@@ -45,3 +58,63 @@ jobs:
         with:
           name: gd-twitch-completo
           path: ${{ steps.combine.outputs.build-output }}
+
+  app:
+    name: App (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: app
+        run: npm ci
+      - working-directory: app
+        run: npm test
+      - working-directory: app
+        run: npm run dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd-twitch-app-windows
+          path: app/release/win-unpacked
+
+  instalador:
+    name: Instalador
+    needs: [paquete, app]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gd-twitch-completo
+          path: payload/mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: gd-twitch-app-windows
+          path: payload/app
+      - run: sudo apt-get update && sudo apt-get install -y nsis
+      - name: Armar el instalador
+        run: |
+          VERSION=$(node -p "require('./mod.json').version.split('-')[0]")
+          mkdir -p salida
+          makensis -INPUTCHARSET UTF8 -DVERSION=$VERSION \
+            -DMOD_FILE="$PWD/payload/mod/carlos.gd-twitch.geode" -DAPP_DIR="$PWD/payload/app" \
+            -DOUTFILE="$PWD/salida/GDTwitch-Instalador-$VERSION.exe" installer/gd-twitch.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd-twitch-instalador
+          path: salida/*.exe
+
+  probar-instalador:
+    name: Probar instalador (Windows)
+    needs: [instalador]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gd-twitch-instalador
+          path: salida
+      - name: Instalar, abrir la app y desinstalar
+        shell: pwsh
+        run: ./installer/probar-instalador.ps1 -Instalador (Get-ChildItem salida/*.exe).FullName
