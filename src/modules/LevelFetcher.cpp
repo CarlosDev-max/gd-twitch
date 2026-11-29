@@ -11,7 +11,7 @@ void LevelFetcher::cancel() {
     m_busy = false;
 }
 
-void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)> const& changed) {
+void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)>& changed) {
     auto now = std::chrono::steady_clock::now();
     if (m_busy || now - m_last < std::chrono::seconds(2)) return;
 
@@ -30,7 +30,7 @@ void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)> const& c
     request.userAgent("")  // el servidor de GD rechaza otros user agents
         .header("Content-Type", "application/x-www-form-urlencoded")
         .bodyString(fmt::format("type=0&str={}&secret=Wmfd2893gb7", levelId))
-        .timeout(std::chrono::seconds(10));
+        .timeout(asp::Duration::fromSecs(10));
 
     // `queue` y `changed` viven tanto como el módulo, que nunca se destruye
     m_search.spawn(request.post("https://www.boomlings.com/database/getGJLevels21.php"),
@@ -59,12 +59,12 @@ void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)> const& c
 }
 
 void LevelFetcher::fetchRank(int levelId, bool extreme, RequestQueue& queue,
-                             geode::Function<void(int)> const& changed) {
+                             geode::Function<void(int)>& changed) {
     auto url = extreme
         ? fmt::format("https://api.aredl.net/v2/api/aredl/levels/{}", levelId)
         : fmt::format("https://gdladder.com/api/levels/{}", levelId);
     auto request = web::WebRequest();
-    request.timeout(std::chrono::seconds(10));
+    request.timeout(asp::Duration::fromSecs(10));
     m_rank.spawn(request.get(url), [levelId, extreme, &queue, &changed](web::WebResponse response) {
         auto item = queue.find(levelId);
         if (!item || !response.ok()) return;  // el tier es un extra: si falla, se omite

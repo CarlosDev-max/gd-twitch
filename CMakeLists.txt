@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(GDTwitch VERSION 0.1.0)
+project(GDTwitch VERSION 0.2.0)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
@@ -18,6 +18,6 @@ setup_geode_mod(${PROJECT_NAME})
 if (WIN32)
     target_link_libraries(${PROJECT_NAME} ws2_32)
     # winsock2.h tiene que incluirse antes que windows.h, asi que este archivo va sin PCH
-    set_source_files_properties(src/core/TwitchClient.cpp PROPERTIES
+    set_source_files_properties(src/core/Net.cpp PROPERTIES
         SKIP_PRECOMPILE_HEADERS ON SKIP_UNITY_BUILD_INCLUSION ON)
 endif()

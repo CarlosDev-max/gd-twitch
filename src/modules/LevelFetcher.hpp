@@ -14,11 +14,11 @@ namespace gdt {
     class LevelFetcher {
     public:
         // Se llama en cada frame; `changed` corre cuando se actualizó la cola
-        void tick(RequestQueue& queue, geode::Function<void(int levelId)> const& changed);
+        void tick(RequestQueue& queue, geode::Function<void(int levelId)>& changed);
         void cancel();
     private:
         void fetchRank(int levelId, bool extreme, RequestQueue& queue,
-                       geode::Function<void(int)> const& changed);
+                       geode::Function<void(int)>& changed);
         geode::async::TaskHolder<geode::utils::web::WebResponse> m_search;
         geode::async::TaskHolder<geode::utils::web::WebResponse> m_rank;
         std::map<int, std::chrono::steady_clock::time_point> m_retryAfter;
