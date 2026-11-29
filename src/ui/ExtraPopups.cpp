@@ -81,12 +81,7 @@ public:
             Mod::get()->setSettingValue<bool>("app-enabled", true);
             notify("Codigo guardado", NotificationIcon::Success);
         });
-        ui::button(menu, "Copiar ID de canje", {170.f, 32.f}, .55f, [](auto) {
-            auto const& id = App::get().effects.lastRewardId();
-            if (id.empty()) return notify("Sin app: prende Efectos y canjea la recompensa", NotificationIcon::Info);
-            clipboard::write(id);
-            notify("ID copiado", NotificationIcon::Success);
-        });
+        ui::button(menu, "Copiar ID de canje", {170.f, 32.f}, .55f, [](auto) { copyRewardId(); });
         return true;
     }
 
@@ -123,6 +118,13 @@ public:
     }
 };
 
+}
+
+void copyRewardId() {
+    auto const& id = App::get().effects.lastRewardId();
+    if (id.empty()) return notify("Sin app: prende Efectos y canjea la recompensa", NotificationIcon::Info);
+    clipboard::write(id);
+    notify("ID copiado", NotificationIcon::Success);
 }
 
 void showTests() {

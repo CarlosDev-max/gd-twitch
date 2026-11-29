@@ -47,7 +47,11 @@ void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)>& changed
                 item->difficulty = data->difficulty;
                 bool demon = data->demon, extreme = data->extreme;
                 changed(levelId);
-                if (demon && settingBool("requests-fetch-tiers")) this->fetchRank(levelId, extreme, queue, changed);
+                if (demon && settingBool("requests-fetch-tiers")) {
+                    // hasta que llegue el tier no se pide otro nivel (cancelaría esta consulta)
+                    m_busy = true;
+                    this->fetchRank(levelId, extreme, queue, changed);
+                }
             } else if (response.ok() && body == "-1") {
                 item->info = InfoState::Missing;
                 changed(levelId);
@@ -65,7 +69,8 @@ void LevelFetcher::fetchRank(int levelId, bool extreme, RequestQueue& queue,
         : fmt::format("https://gdladder.com/api/levels/{}", levelId);
     auto request = web::WebRequest();
     request.timeout(asp::Duration::fromSecs(10));
-    m_rank.spawn(request.get(url), [levelId, extreme, &queue, &changed](web::WebResponse response) {
+    m_rank.spawn(request.get(url), [this, levelId, extreme, &queue, &changed](web::WebResponse response) {
+        m_busy = false;
         auto item = queue.find(levelId);
         if (!item || !response.ok()) return;  // el tier es un extra: si falla, se omite
         auto json = response.json();

@@ -1,84 +1,148 @@
 HECHO CON INTELIGENCIA ARTIFICIAL GENERATIVA
-# GD Twitch (v0.1.0)
+# GD Twitch (0.2.0-alpha.1)
 
-Mod de Geode (GD 2.2091, Geode 6) para Windows y Android64.
+Mod de Geode (GD 2.2091, Geode 6) para Windows, Android64 y Android32, con una app opcional para
+Windows y un instalador.
 
-> Estado: compila en GitHub Actions para Windows y Android64, y la lógica en `src/core` tiene
-> pruebas en Linux. **Todavía no se probó dentro del juego.**
+> **Estado:** compila en GitHub Actions para las tres plataformas y la lógica independiente del juego
+> tiene pruebas. La versión 0.1 se probó en el juego solo con el chat. **Lo nuevo de la 0.2 todavía no
+> se probó dentro del juego**, y la app todavía no se probó contra Twitch de verdad (sus pruebas
+> simulan las respuestas).
 
 ## Módulos
 
 | Módulo | Qué hace | Por defecto |
 |---|---|---|
-| Chat en pantalla | Overlay con el chat; respeta bans, timeouts y mensajes borrados | Prendido |
-| Efectos del chat | El chat te complica el nivel | Apagado |
-| Level requests | Cola de niveles pedidos por el chat | Prendido |
+| Chat en pantalla | Chat en varios renglones con insignias; respeta bans, timeouts y mensajes borrados | Prendido |
+| Efectos del chat | El chat te complica el nivel, con contador de efectos activos | Apagado |
+| Level requests | Cola de niveles pedidos por el chat, con sus datos | Prendido |
 
 Se prenden y apagan desde el botón **TTV** (menú principal y pausa) o desde los ajustes del mod.
-Con todos apagados, el mod no se conecta a Twitch.
+Con todos apagados, el mod no se conecta a nada.
+
+## El panel TTV
+
+- **Canal:** escribilo (o pegá el link) y tocá Guardar.
+- **Cola:** los pedidos, con Abrir, Al azar, Bloquear y borrar.
+- **Probar:** dispara cada efecto, un mensaje y un pedido sin depender del chat. Los efectos se
+  prueban desde la pausa de un nivel.
+- **Mover chat:** arrastrá con el mouse o el dedo. Si el notch tapa algo, subí "Margen de pantalla".
+- **Frenar efectos:** corta al instante los efectos activos. Mientras estén frenados, los gratis se
+  ignoran y los pagados quedan en espera. Dura hasta que los reanudes o apagues el módulo.
+- **App** (solo Windows): conecta la app opcional.
 
 ## Comandos del chat
 
 | Comando | Quién | Qué hace |
 |---|---|---|
 | `!fx <efecto>` | Todos (si está activado), con cooldown | Activa un efecto |
+| `!fxstop`, `!fxstart` | Streamer y mods | Frena o reanuda los efectos |
 | `!req <id>` / `!request <id>` | Todos o solo subs y mods | Pide un nivel |
 | `!unreq` | Quien pidió | Borra su último pedido |
 | `!reqopen`, `!reqclose` | Streamer y mods | Abre o cierra la cola |
 | `!reqdel <id>`, `!reqclear` | Streamer y mods | Borra un pedido o toda la cola |
+| `!reqban <id>`, `!requnban <id>` | Streamer y mods | Bloquea o desbloquea un nivel |
 
 Efectos: `voltear`/`flip`, `espejo`/`mirror`, `inclinar`/`tilt`, `zoom`, `temblor`/`shake`,
 `oscuridad`/`dark`, `invisible`. Son solo visuales: no tocan físicas, hitboxes ni velocidad.
 Igual, si estás grabando un récord para una lista, apagá el módulo.
 
 **Bits:** poné el mínimo en ajustes; sirve un mensaje como `Cheer100 espejo`.
-**Puntos del canal:** la recompensa tiene que **pedir texto**. Canjeala una vez con Efectos
-prendido, tocá "Copiar ID de canje" y pegalo en ajustes. El espectador escribe el efecto.
+**Puntos del canal sin la app:** la recompensa tiene que **pedir texto**. Canjeala una vez con
+Efectos prendido, tocá TTV → App → "Copiar ID de canje" (en Android: TTV → "ID canje") y pegalo en
+ajustes.
 Los pagos (bits o puntos) no se pierden por cooldown: esperan hasta que entres a un nivel
 (máximo 20 en espera; no se guardan si cerrás el juego o apagás el módulo).
 
-En la cola, **Abrir** saca el pedido y abre la búsqueda del juego con ese ID. No funciona desde
+## Level requests
+
+Cada pedido se completa con **nombre, creador y dificultad** desde el servidor de GD, de a un nivel
+cada 2 segundos. Los demons suman el tier de [GDDL](https://gdladder.com) y los extremes el puesto en
+[AREDL](https://aredl.net). Se puede apagar en ajustes.
+
+**Abrir** y **Al azar** sacan el pedido y abren la búsqueda del juego con ese ID. No funcionan desde
 adentro de un nivel o del editor, para no hacerte perder progreso.
+
+## Moderación
+
+En ajustes: usuarios bloqueados (se ignoran en todos los módulos), palabras bloqueadas y ocultar
+links. Las palabras y los links solo afectan lo que se **muestra** en el chat en pantalla. Los bots
+conocidos se ocultan con "usuarios ocultos".
+
+## App opcional (Windows)
+
+Sirve para **responder en el chat** con tu cuenta y para **recibir canjes de puntos sin texto** y
+elegir qué hace cada recompensa. El mod funciona sin ella.
+
+1. Registrá una aplicación en la [consola de Twitch](https://dev.twitch.tv/console/apps): URL de
+   redirección `http://localhost`, tipo de cliente **Public**. Pegá el Client ID en la app.
+2. Tocá "Iniciar sesión con Twitch" e ingresá el código en la página que se abre.
+3. Tocá "Copiar código" en la app y, en el juego, TTV → App → "Pegar código de la app".
+4. Elegí qué hace cada recompensa.
+
+- Los canjes de puntos del canal requieren ser Afiliado o Partner.
+- Con la app conectada, el "ID de canje" del mod no se usa: las recompensas se eligen en la app.
+- La app tiene que quedar abierta. Un canje hecho con la app cerrada no se recupera. Si la app está
+  abierta y el juego no, se guarda 5 minutos.
+- La app **no devuelve puntos**: si un canje no se puede cumplir y las respuestas están activadas, el
+  mod avisa en el chat para que los devuelvas desde Twitch.
+- Permisos que pide: leer canjes (`channel:read:redemptions`) y escribir en el chat
+  (`user:write:chat`). No usa secreto de cliente.
+- La sesión se guarda cifrada con el almacén del sistema. El juego se conecta solo por
+  `127.0.0.1` y con el código de vinculación. **No muestres ese código en el directo.**
+
+## Instalar
+
+**Con el asistente (Windows):** ejecutá `GDTwitch-Instalador-<versión>.exe`. Primero tenés que tener
+Geode instalado. Busca el juego en tus bibliotecas de Steam; la app es opcional. No pide permisos de
+administrador y se desinstala desde "Aplicaciones" de Windows. El instalador no está firmado, así
+que Windows SmartScreen puede avisar ("Más información" → "Ejecutar de todas formas").
+
+**Android:** copiá `carlos.gd-twitch.geode` a la carpeta de mods de Geode. Usá el paquete completo,
+que sirve para celulares de 32 y 64 bits. Al volver al juego desde otra app, el chat se reconecta.
+
+**Alternativa sin asistente:** poné el `.geode` junto a `installer/instalar.ps1` y ejecutá
+`powershell -ExecutionPolicy Bypass -File instalar.ps1`.
 
 ## Compilar
 
-**Con GitHub Actions:** subí la carpeta a un repo; el workflow `Compilar mod` corre las pruebas y
-deja el `.geode` en los artifacts.
+**Con GitHub Actions:** el workflow `Compilar` corre en cada push y deja estos artifacts:
 
-**En tu PC (Windows, no WSL):** con Geode CLI, el SDK y Visual Studio Build Tools:
+| Artifact | Contenido |
+|---|---|
+| `gd-twitch-instalador` | Asistente de Windows (mod + app) |
+| `gd-twitch-completo` | Un `.geode` para Windows, Android64 y Android32 |
+| `gd-twitch-Windows`, `-Android64`, `-Android32` | Un `.geode` por plataforma |
+| `gd-twitch-app-windows` | La app sin instalador |
 
-    geode build
+**El mod en tu PC (Windows, no WSL):** con Geode CLI, el SDK y Visual Studio Build Tools:
+`geode build`.
 
-**Pruebas (WSL2):** `sh tests/run.sh`, o `SANITIZE=thread sh tests/run.sh`.
+**La app** (Node 22.12 o más nuevo): `cd app && npm ci`, y después `npm start`, `npm test` o
+`npm run dist`.
 
-## Instalar (Windows)
-
-Poné `carlos.gd-twitch.geode` junto a `installer/instalar.ps1` y ejecutá:
-
-    powershell -ExecutionPolicy Bypass -File instalar.ps1
+**Pruebas del mod (WSL2):** `sh tests/run.sh`, o `SANITIZE=thread sh tests/run.sh`.
+`tests/e2e.mjs` conecta el cliente C++ del mod con el servidor de la app (los pasos están en el
+workflow).
 
 ## Cómo se conecta
 
-Lee el chat de forma anónima por IRC (`irc.chat.twitch.tv:6667`), sin token.
+El mod lee el chat de forma anónima por IRC (`irc.chat.twitch.tv:6667`), sin token.
 
 - El login anónimo (`justinfan`) no figura en la documentación de Twitch: es muy usado, pero
   podría dejar de funcionar. Twitch además recomienda EventSub para proyectos nuevos.
 - El puerto 6667 va sin cifrar. No viaja ninguna credencial, pero alguien que intercepte tu red
   podría falsificar mensajes (incluso de moderador).
-- No puede escribir en el chat, así que no responde "tu nivel se agregó".
 - Las fuentes de GD no dibujan emojis ni otros alfabetos; los acentos se muestran sin tilde.
 
 ## Estructura
 
-    src/core/      lógica sin dependencias del juego (IRC, red, cola, efectos)
+    src/core/      lógica sin dependencias del juego (IRC, red, puente, cola, efectos, moderación)
     src/modules/   un archivo por módulo; Module.hpp es la base
-    src/ui/        botón TTV, panel y cola
+    src/ui/        botón TTV y paneles
+    app/           app opcional (Electron + TypeScript)
+    installer/     asistente NSIS, su prueba y el script de PowerShell
 
 Para sumar un módulo: heredar de `Module`, agregar `module-<id>` en `mod.json` y registrarlo en
-`App` (`modules()`).
-
-## Pendiente: app externa (opcional)
-
-Todavía no existe. Serviría para lo que necesita iniciar sesión con Twitch: responder en el chat,
-leer canjes sin texto, crear encuestas y predicciones. El mod tiene que seguir funcionando sin ella.
+`App` (`modules()`). El protocolo entre el mod y la app está descrito en `src/core/Bridge.hpp`.
 HECHO CON INTELIGENCIA ARTIFICIAL GENERATIVA

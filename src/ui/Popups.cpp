@@ -69,6 +69,9 @@ public:
         });
 #ifdef GEODE_IS_WINDOWS
         ui::button(menu, "App", {215.f, 30.f}, .6f, [](auto) { showAppLink(); });
+#else
+        // sin app en el celular: el ID de canje se copia desde acá
+        ui::button(menu, "ID canje", {215.f, 30.f}, .55f, [](auto) { copyRewardId(); });
 #endif
         ui::button(menu, "Ajustes", {310.f, 30.f}, .6f, [](auto) { openSettingsPopup(Mod::get()); });
         return true;

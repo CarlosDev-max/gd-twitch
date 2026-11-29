@@ -5,4 +5,5 @@ namespace gdt {
     void showTests();
     void showAppLink();
     void showMoveChat();
+    void copyRewardId();
 }
