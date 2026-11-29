@@ -17,6 +17,7 @@ jobs:
         include:
           - { name: Windows, os: windows-latest, target: Win64 }
           - { name: Android64, os: ubuntu-latest, target: Android64 }
+          - { name: Android32, os: ubuntu-latest, target: Android32 }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     steps:
@@ -25,7 +26,22 @@ jobs:
         id: build
         with:
           target: ${{ matrix.target }}
+          # deja los archivos listos para juntarlos en el job "paquete"
+          combine: true
       - uses: actions/upload-artifact@v4
         with:
           name: gd-twitch-${{ matrix.name }}
           path: ${{ steps.build.outputs.build-output }}
+
+  # Un solo .geode que sirve en Windows y en Android de 32 y 64 bits
+  paquete:
+    name: Paquete completo
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: geode-sdk/build-geode-mod/combine@main
+        id: combine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd-twitch-completo
+          path: ${{ steps.combine.outputs.build-output }}
