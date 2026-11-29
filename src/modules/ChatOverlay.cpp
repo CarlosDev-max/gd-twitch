@@ -175,11 +175,12 @@ void ChatOverlay::rebuild() {
         fx = static_cast<float>(Mod::get()->getSavedValue<double>("chat-x", 0.0));
         fy = static_cast<float>(Mod::get()->getSavedValue<double>("chat-y", 0.5));
     }
-    m_size = {width * scale, height * scale};
+    // tipos explícitos: CCPoint y CCSize aceptan asignarse entre sí y con llaves es ambiguo
+    m_size = CCSize{width * scale, height * scale};
     auto at = layout::place(win.width, win.height, m_size.width, m_size.height, settingInt("overlay-margin"), fx, fy);
     // arriba se deja lugar para no tapar la barra de progreso
     if (corner.starts_with("arriba")) at.y = std::max(0.f, at.y - 20.f);
-    m_position = {at.x, at.y};
+    m_position = CCPoint{at.x, at.y};
     panel->setScale(scale);
     panel->setPosition(m_position);
 }
