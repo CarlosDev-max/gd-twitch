@@ -136,6 +136,10 @@ void Requests::onChat(ChatMessage const& msg) {
         if (cmd == "!reqclose") return this->setOpen(false);
         if (cmd == "!reqclear") return this->clear();
         if (cmd == "!reqdel") { if (target) this->remove(*target); return; }
+        if (cmd == "!reqtop") {
+            if (target && m_queue.moveToFront(*target)) this->save();
+            return;
+        }
         if (cmd == "!reqban") { if (target) this->block(*target); return; }
         if (cmd == "!requnban") {
             if (target) m_queue.unblock(*target), this->save();

@@ -288,6 +288,16 @@ static void testNewCore() {
     CHECK(RequestQueue::findLevelId("#128") == 128 && RequestQueue::findLevelId("juga el 128, porfa") == 128);
     CHECK(!RequestQueue::findLevelId("128 o 129") && !RequestQueue::findLevelId("hola") && !RequestQueue::findLevelId(""));
 
+    // !reqtop
+    {
+        RequestQueue q;
+        q.add({111, "a", "A"}, {});
+        q.add({222, "b", "B"}, {});
+        CHECK(q.moveToFront(222));
+        CHECK(q.position(222) == 1 && q.position(111) == 2);
+        CHECK(!q.moveToFront(999));
+    }
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

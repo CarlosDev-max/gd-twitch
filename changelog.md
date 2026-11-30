@@ -21,6 +21,7 @@
 - Datos del nivel: nombre, creador, dificultad, estrellas, largo, rate, tier de GDDL, AREDL/AREPL y EDEL.
 - Canjes primero, no repetir jugados y filtros por rate o plataforma.
 - Sonido opcional cuando llega un pedido.
+- `!reqtop` para que los mods suban un pedido al primer lugar.
 - Copiar y saltar desde la cola; `!cola`, `!pos`, `!nivel` e `!intentos` en el chat.
 
 **Moderación**

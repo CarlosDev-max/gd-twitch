@@ -57,6 +57,7 @@ a los valores de fábrica la página que estás viendo.
 | `!cola`, `!pos` * | Todos | Qué niveles siguen y en qué lugar están los tuyos |
 | `!reqopen`, `!reqclose` | Streamer y mods | Abre o cierra la cola |
 | `!reqdel <id>`, `!reqclear` | Streamer y mods | Borra un pedido o toda la cola |
+| `!reqtop <id>` | Streamer y mods | Pasa un pedido al primer lugar |
 | `!reqban <id>`, `!requnban <id>` | Streamer y mods | Bloquea o desbloquea un nivel |
 | `!nivel`, `!intentos` * | Todos | Qué nivel estás jugando y cuántos intentos llevás |
 | `!chatclear`, `!chatoff`, `!chaton` | Streamer y mods | Limpia, oculta o muestra el chat en pantalla |

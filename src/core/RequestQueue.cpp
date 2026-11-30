@@ -132,6 +132,13 @@ bool RequestQueue::moveToBack(int levelId) {
     return true;
 }
 
+bool RequestQueue::moveToFront(int levelId) {
+    auto item = this->take(levelId);
+    if (!item) return false;
+    m_items.push_front(std::move(*item));
+    return true;
+}
+
 void RequestQueue::block(int levelId) {
     m_blocked.insert(levelId);
     this->take(levelId);

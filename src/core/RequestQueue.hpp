@@ -56,6 +56,8 @@ namespace gdt {
         std::string exportText() const;
         // "Saltar": el nivel pasa al final
         bool moveToBack(int levelId);
+        // !reqtop: el nivel pasa a ser el siguiente
+        bool moveToFront(int levelId);
 
         // Niveles que el streamer ya abrió. No se guardan: valen mientras el juego sigue abierto
         void markPlayed(int levelId) { m_played.insert(levelId); }
