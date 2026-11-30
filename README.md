@@ -129,7 +129,7 @@ elegir qué hace cada recompensa. El mod funciona sin ella.
 2. Tocá "Iniciar sesión con Twitch" e ingresá el código en la página que se abre.
 3. Tocá "Copiar código" en la app y, en el juego, andá a App → "Pegar código de la app".
 4. Elegí qué hace cada recompensa. Con **Probar** mandás un canje de mentira al juego, sin gastar
-   puntos.
+   puntos. Lo que el juego conteste a esa prueba queda en el registro de la app y no se publica.
 
 La app instalada puede **abrirse minimizada al iniciar Windows** (casilla en "Conectar el juego"), así
 no te la olvidás antes de un directo.

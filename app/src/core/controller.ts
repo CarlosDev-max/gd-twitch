@@ -27,6 +27,9 @@ export interface Settings {
 
 export const DEFAULT_PORT = 47832;
 
+/** Usuario de mentira de los botones de prueba (el de la app y "Pedido de prueba" del mod). */
+const TEST_LOGIN = "prueba";
+
 export function newPairingToken(): string {
   return randomBytes(16).toString("hex");
 }
@@ -115,6 +118,8 @@ export class Controller {
       token: () => settings.pairingToken,
       expectedChannel: () => this.session.identity?.login,
       onSay: (text, replyTo) => {
+        // existe una cuenta real con ese nombre: las respuestas de prueba se quedan en el registro
+        if (text.startsWith(`@${TEST_LOGIN} `)) return this.note(`Respuesta de prueba (no se publica): ${text}`);
         if (settings.repliesEnabled && this.session.identity) this.replies.push(text, replyTo);
       },
       onStatus: (channel) => this.note(channel ? `El juego se conectó (#${channel})` : "El juego se desconectó"),
@@ -269,7 +274,7 @@ export class Controller {
     if (!this.bridge.channel) throw new Error("El juego no está conectado");
     this.bridge.sendRedeem({
       id: `prueba-${randomBytes(6).toString("hex")}`,
-      login: "prueba",
+      login: TEST_LOGIN,
       displayName: "Prueba",
       action,
       input: action === "request" ? "128" : action === "effect:viewer" ? "azar" : "",

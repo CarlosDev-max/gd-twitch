@@ -325,6 +325,16 @@ test("de punta a punta: login, canje al juego y respuesta al chat", async () => 
     await until(() => requests.some((r) => r.url.endsWith("chat/messages")), "respuesta");
     assert.deepEqual(JSON.parse(requests.find((r) => r.url.endsWith("chat/messages"))!.body),
       { broadcaster_id: "42", sender_id: "42", message: "@ana agregue el nivel 128" });
+
+    // el botón "Probar" llega al juego, pero la respuesta no se publica en el chat
+    controller.testReward("rw");
+    await until(() => game.text.includes("\tprueba\tPrueba\trequest\t128"), "canje de prueba");
+    game.socket.write("SAY\t@prueba agregue el nivel 128\t\n");
+    await until(() => controller.getState().log.some((l) => l.includes("no se publica")), "respuesta de prueba");
+    await wait(30);
+    assert.equal(requests.filter((r) => r.url.endsWith("chat/messages")).length, 1);
+    controller.setMapping("rw", "ignore");
+    assert.throws(() => controller.testReward("rw"));
   } finally {
     await controller.stop();
   }
