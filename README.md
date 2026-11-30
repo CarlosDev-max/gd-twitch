@@ -127,6 +127,9 @@ elegir qué hace cada recompensa. El mod funciona sin ella.
 4. Elegí qué hace cada recompensa. Con **Probar** mandás un canje de mentira al juego, sin gastar
    puntos.
 
+La app instalada puede **abrirse minimizada al iniciar Windows** (casilla en "Conectar el juego"), así
+no te la olvidás antes de un directo.
+
 - Los canjes de puntos del canal requieren ser Afiliado o Partner.
 - Con la app conectada, el "ID de canje" del mod no se usa: las recompensas se eligen en la app.
 - La app tiene que quedar abierta. Un canje hecho con la app cerrada no se recupera. Si la app está

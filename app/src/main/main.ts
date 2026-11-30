@@ -8,6 +8,20 @@ import { restoreBounds } from "../core/windowState";
 import { readJsonFile, writeJsonFile } from "./store";
 
 const TWITCH_SOCKET_HOST = "eventsub.wss.twitch.tv";
+/** Con este argumento la app arranca minimizada: es como la abre Windows al iniciar sesión. */
+const MINIMIZED_ARG = "--minimizado";
+
+/** Solo la app instalada se puede anotar para abrirse con Windows. */
+const autoStartAvailable = () => app.isPackaged && process.platform === "win32";
+
+function autoStartEnabled(): boolean {
+  return autoStartAvailable() && app.getLoginItemSettings().executableWillLaunchAtLogin;
+}
+
+/** Lo que ve la ventana: el estado del controlador más lo que solo sabe este proceso. */
+function viewState(c: Controller) {
+  return { ...c.getState(), autoStart: autoStartEnabled(), autoStartAvailable: autoStartAvailable() };
+}
 
 function isTwitchUrl(raw: string): boolean {
   try {
@@ -42,7 +56,7 @@ let window: BrowserWindow | undefined;
 let controller: Controller | undefined;
 
 function publish(): void {
-  if (controller && window && !window.isDestroyed()) window.webContents.send("state", controller.getState());
+  if (controller && window && !window.isDestroyed()) window.webContents.send("state", viewState(controller));
 }
 
 function createWindow(boundsPath: string): void {
@@ -57,6 +71,7 @@ function createWindow(boundsPath: string): void {
     minWidth: 520,
     minHeight: 500,
     title: "GD Twitch",
+    show: !process.argv.includes(MINIMIZED_ARG),
     backgroundColor: "#15131c",
     autoHideMenuBar: true,
     webPreferences: {
@@ -66,6 +81,7 @@ function createWindow(boundsPath: string): void {
       sandbox: true,
     },
   });
+  if (process.argv.includes(MINIMIZED_ARG)) window.minimize();
   window.on("close", () => {
     if (window) writeJsonFile(boundsPath, window.getNormalBounds());
   });
@@ -98,6 +114,12 @@ async function handle(c: Controller, name: string, value: unknown): Promise<void
       return;
     }
     case "openConsole": return shell.openExternal("https://dev.twitch.tv/console/apps");
+    case "setAutoStart": {
+      if (!autoStartAvailable()) throw new Error("Solo funciona con la app instalada en Windows");
+      // el nombre es el del valor en el registro; el desinstalador lo borra
+      app.setLoginItemSettings({ openAtLogin: value === true, name: "GDTwitch", args: [MINIMIZED_ARG] });
+      return publish();
+    }
     default: throw new Error("Acción desconocida");
   }
 }
@@ -129,7 +151,7 @@ async function main(): Promise<void> {
     onChange: publish,
   });
 
-  ipcMain.handle("state", () => controller!.getState());
+  ipcMain.handle("state", () => viewState(controller!));
   ipcMain.handle("action", async (_event, name: unknown, value: unknown) => {
     try {
       await handle(controller!, String(name), value);

@@ -32,3 +32,4 @@
 
 **App e instalador**
 - App opcional para Windows y asistente de instalación.
+- La app puede abrirse minimizada al iniciar Windows.

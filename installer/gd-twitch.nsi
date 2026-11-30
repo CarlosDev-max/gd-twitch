@@ -264,6 +264,8 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${NAME}\${NAME}.lnk"
   RMDir "$SMPROGRAMS\${NAME}"
   Delete "$DESKTOP\${NAME}.lnk"
+  ; lo anota la app si se activa "abrir al iniciar Windows"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "GDTwitch"
   MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Borrar también los ajustes y la sesión guardada de la app?" /SD IDNO IDNO keep
     RMDir /r "$APPDATA\GD Twitch"
   keep:

@@ -17,6 +17,8 @@ interface ViewState {
   eventsStatus: string;
   eventsOk: boolean;
   log: string[];
+  autoStart: boolean;
+  autoStartAvailable: boolean;
 }
 
 interface Api {
@@ -100,6 +102,8 @@ function render(state: ViewState): void {
   fill("port", String(state.port));
   $<HTMLButtonElement>("login").disabled = !state.clientId;
   $<HTMLInputElement>("replies").checked = state.repliesEnabled;
+  $<HTMLInputElement>("auto-start").checked = state.autoStart;
+  $("auto-start-row").hidden = !state.autoStartAvailable;
 
   $("game-status").textContent =
     state.bridgeError || (state.gameChannel ? `Juego conectado (#${state.gameChannel})` : "Esperando al juego...");
@@ -125,6 +129,7 @@ $("save-client-id").addEventListener("click", () => void run("setClientId", $<HT
 $("login").addEventListener("click", () => void run("login"));
 $("save-port").addEventListener("click", () => void run("setPort", Number($<HTMLInputElement>("port").value)));
 $("replies").addEventListener("change", () => void run("setReplies", $<HTMLInputElement>("replies").checked));
+$("auto-start").addEventListener("change", () => void run("setAutoStart", $<HTMLInputElement>("auto-start").checked));
 $("regenerate").addEventListener("click", () => {
   if (confirm("Vas a tener que pegar el código nuevo en el juego. ¿Seguir?")) void run("regenerateToken");
 });
