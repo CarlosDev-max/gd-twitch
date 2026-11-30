@@ -44,6 +44,10 @@ namespace gdt {
         void loadFilters();
         void dispatchChat(ChatMessage const& msg);
         void levelCommand(ChatMessage const& msg);
+        // Avisa cuando se conecta o se corta, siempre fuera de los niveles
+        void watchConnection();
+        ConnState m_shownState = ConnState::Off;
+        bool m_wasConnected = false;
         void handleRedeem(bridge::Redeem const& redeem);
         TwitchClient m_client;
         bridge::Client m_bridge;

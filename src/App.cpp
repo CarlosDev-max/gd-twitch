@@ -4,6 +4,7 @@
 #include <Geode/loader/GameEvent.hpp>
 #include <Geode/loader/SettingV3.hpp>
 #include <Geode/modify/CCScheduler.hpp>
+#include <Geode/ui/Notification.hpp>
 
 using namespace geode::prelude;
 
@@ -30,6 +31,23 @@ void App::init() {
         }
     });
     this->reconcile();
+}
+
+void App::watchConnection() {
+    auto state = m_client.state();
+    if (state == m_shownState) return;
+    m_shownState = state;
+    if (m_channel.empty()) {
+        m_wasConnected = false;
+        return;
+    }
+    bool connected = state == ConnState::Connected;
+    bool lost = state == ConnState::Retrying && m_wasConnected;
+    if (!connected && !lost) return;
+    m_wasConnected = connected;
+    if (PlayLayer::get()) return;  // nunca tapar el nivel
+    Notification::create(connected ? "Chat conectado a #" + m_channel : std::string("Se corto el chat, reintentando"),
+        connected ? NotificationIcon::Success : NotificationIcon::Warning, 1.5f)->show();
 }
 
 void App::loadFilters() {
@@ -146,6 +164,7 @@ void App::tick() {
             }
         }
     }
+    this->watchConnection();
     for (auto& redeem : m_bridge.poll()) this->handleRedeem(redeem);
     for (auto module : this->modules())
         if (module->enabled()) module->onTick();
