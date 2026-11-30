@@ -56,9 +56,30 @@ std::optional<LevelData> parseLevelSearch(std::string_view body, int levelId) {
             static constexpr char const* kNames[] = {"Sin dificultad", "Easy", "Normal", "Hard", "Harder", "Insane"};
             out.difficulty = kNames[value >= 0 && value <= 5 ? value : 0];
         }
+        static constexpr char const* kLengths[] = {"Muy corto", "Corto", "Medio", "Largo", "XL", "Plataforma"};
+        if (int length = number(keys[15]); !keys[15].empty() && length >= 0 && length <= 5) {
+            out.length = kLengths[length];
+            out.platformer = length == 5;
+        }
+        // 42: 1 epic, 2 legendary, 3 mythic; 19: mayor que 0 si es featured
+        if (int epic = number(keys[42]); epic >= 1 && epic <= 3) {
+            static constexpr char const* kEpics[] = {"Epic", "Legendary", "Mythic"};
+            out.rating = kEpics[epic - 1];
+        } else if (number(keys[19]) > 0) {
+            out.rating = "Featured";
+        }
         return out;
     }
     return std::nullopt;
+}
+
+std::string levelSummary(LevelData const& level) {
+    std::string out = level.difficulty;
+    if (level.stars > 0) out += " " + std::to_string(level.stars) + "*";
+    else out += " (sin rate)";
+    if (!level.length.empty()) out += " - " + level.length;
+    if (!level.rating.empty()) out += " - " + level.rating;
+    return out;
 }
 
 std::string extremeRank(std::optional<int> position, std::optional<double> edelEnjoyment, bool edelPending) {

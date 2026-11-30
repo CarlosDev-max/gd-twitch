@@ -192,6 +192,15 @@ static void testNewCore() {
     CHECK(extremeRank(std::nullopt, std::nullopt, false).empty());
     CHECK(extremeRank(0, -1.0, false).empty() && extremeRank(7, 500.0, false) == "AREDL #7");
 
+    // resumen de un nivel
+    LevelData summary;
+    summary.difficulty = "Hard Demon";
+    CHECK(levelSummary(summary) == "Hard Demon (sin rate)");
+    summary.stars = 10;
+    summary.length = "XL";
+    summary.rating = "Epic";
+    CHECK(levelSummary(summary) == "Hard Demon 10* - XL - Epic");
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

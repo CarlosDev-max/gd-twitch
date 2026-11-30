@@ -9,7 +9,13 @@ namespace gdt {
         int stars = 0;
         bool demon = false;
         bool extreme = false;
+        bool platformer = false;
+        std::string length;  // "Corto", "XL", "Plataforma"...
+        std::string rating;  // "Featured", "Epic"... vacío si es un rated común o no está rated
     };
+
+    // Lo que se muestra en la cola: "Hard Demon 10* - XL - Epic"
+    std::string levelSummary(LevelData const& level);
 
     // Respuesta de getGJLevels21.php: niveles#creadores#canciones#página#hash
     // nullopt si el nivel pedido no está en la respuesta.
