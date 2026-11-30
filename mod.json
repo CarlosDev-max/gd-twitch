@@ -35,6 +35,7 @@
 		"chat-fade-seconds": { "type": "int", "name": "Borrar mensajes a los (seg)", "description": "Los mensajes se borran solos pasado ese tiempo. En Nunca se quedan.", "default": 25, "min": 0, "max": 600 },
 		"chat-hide-in-level": { "type": "bool", "name": "Ocultar mientras jugas", "description": "Esconde el chat mientras estas jugando un nivel.", "default": false },
 		"chat-hide-commands": { "type": "bool", "name": "Ocultar comandos (!)", "description": "No muestra los mensajes que empiezan con !.", "default": true },
+		"chat-trim-spam": {"type": "bool", "name": "Recortar letras repetidas", "description": "JAJAAAAAAAAAAAA se muestra con pocas letras para que no ocupe todo. Los numeros no se tocan.", "default": true},
 		"chat-hidden-users": { "type": "string", "name": "Usuarios ocultos", "description": "Separados por coma. Utiles para bots.", "default": "nightbot,streamelements" },
 
 		"effects-title": { "type": "title", "name": "Efectos del chat" },

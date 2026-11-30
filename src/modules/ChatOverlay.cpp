@@ -26,7 +26,9 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
         || moderation::containsBlocked(filters.words, msg.displayName)) return;
     if (filters.hideLinks && !msg.canModerate() && moderation::containsLink(msg.text)) return;
 
-    auto body = text::truncate(text::toAscii(msg.text), 200);
+    auto clean = text::toAscii(msg.text);
+    if (settingBool("chat-trim-spam")) clean = text::squeeze(clean, 4);
+    auto body = text::truncate(std::move(clean), 200);
     if (text::words(body).empty()) return;  // solo emojis u otro alfabeto
     auto name = text::toAscii(msg.displayName);
     if (name.empty()) name = msg.login;

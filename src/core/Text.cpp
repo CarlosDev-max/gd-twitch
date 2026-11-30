@@ -70,6 +70,19 @@ std::string truncate(std::string s, size_t max) {
     return s;
 }
 
+std::string squeeze(std::string_view s, size_t maxRun) {
+    std::string out;
+    size_t run = 0;
+    char last = 0;
+    for (char c : s) {
+        auto low = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        run = low == last ? run + 1 : 1;
+        last = low;
+        if (run <= maxRun || std::isdigit(static_cast<unsigned char>(c))) out += c;
+    }
+    return out;
+}
+
 std::string normalizeChannel(std::string_view input) {
     auto w = words(input);
     if (w.size() != 1) return "";

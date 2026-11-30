@@ -54,7 +54,7 @@ struct SectionInfo {
 std::vector<SectionInfo> const& sections() {
     static std::vector<SectionInfo> const list{
         {Section::Home, "Inicio", {}},
-        {Section::Chat, "Chat", {"Aspecto", "Opciones"}},
+        {Section::Chat, "Chat", {"Aspecto", "Opciones", "Mensajes"}},
         {Section::Effects, "Efectos", {"Probar", "Activar", "Tiempos", "Cuales"}},
         {Section::Requests, "Pedidos", {"Cola", "Avisos", "Datos"}},
         {Section::Moderation, "Moderacion", {}},
@@ -483,6 +483,8 @@ protected:
             this->numberRow("chat-max-lines", "Renglones visibles", 1);
             this->numberRow("chat-lines-per-message", "Por mensaje", 1);
             this->toggleRow("chat-badges", "Insignias");
+        } else if (s_page == 2) {
+            this->toggleRow("chat-trim-spam", "Recortar letras repetidas");
         } else {
             this->numberRow("chat-fade-seconds", "Borrar mensajes", 5, " s", "Nunca");
             this->toggleRow("chat-hide-in-level", "Ocultar mientras jugas");
