@@ -94,7 +94,7 @@ Section "Mod para Geometry Dash" SecMod
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
 SectionEnd
 
-Section "App opcional (canjes y respuestas)" SecApp
+Section "App opcional" SecApp
   Push "GDTwitch.exe"
   Call IsRunning
   Pop $0
@@ -112,16 +112,16 @@ Section "App opcional (canjes y respuestas)" SecApp
   CreateShortcut "$SMPROGRAMS\${NAME}\${NAME}.lnk" "$INSTDIR\app\GDTwitch.exe"
 SectionEnd
 
-Section /o "Acceso directo en el escritorio" SecDesktop
+Section /o "Acceso directo" SecDesktop
   ${If} ${SectionIsSelected} ${SecApp}
     CreateShortcut "$DESKTOP\${NAME}.lnk" "$INSTDIR\app\GDTwitch.exe"
   ${EndIf}
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMod} "El mod: chat en el juego, efectos y level requests. Funciona solo."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} "Inicia sesión con Twitch para responder en el chat y recibir canjes sin texto."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Un acceso directo a la app en el escritorio."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMod} "Chat en el juego, efectos y level requests. Funciona solo."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecApp} "Para responder en el chat y recibir canjes sin texto con tu cuenta de Twitch."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesktop} "Pone un acceso a la app en el escritorio."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Function .onInit
