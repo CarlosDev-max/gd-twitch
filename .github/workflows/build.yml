@@ -3,6 +3,11 @@ on:
   push:
   workflow_dispatch:
 
+# un push nuevo en la misma rama cancela la compilación anterior, que ya no sirve
+concurrency:
+  group: compilar-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   tests:
     runs-on: ubuntu-latest
