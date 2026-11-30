@@ -19,7 +19,7 @@ static ccColor3B parseColor(std::string const& hex) {
 }
 
 void ChatOverlay::onChat(ChatMessage const& msg) {
-    if (settingBool("chat-hide-commands") && msg.text.starts_with('!')) return;
+    if (settingBool("chat-hide-commands") && msg.text.starts_with('!') && msg.bits == 0) return;
     auto& filters = App::get().filters();
     if (moderation::isListedUser(filters.hiddenUsers, msg.login)) return;
     if (moderation::containsBlocked(filters.words, msg.text)
@@ -45,10 +45,17 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
 
     if (settingBool("chat-highlight-mentions") && text::mentions(msg.text, App::get().channel()))
         line.highlight = {134, 76, 232, 120};
+    // los bits se destacan siempre: es alguien que está apoyando el directo
+    if (msg.bits > 0) {
+        line.badge = fmt::format("[{} BITS]", msg.bits);
+        line.badgeColor = {255, 210, 60};
+        line.highlight = {190, 140, 20, 110};
+    }
 
     if (settingBool("chat-group-repeats") && !m_lines.empty()) {
         auto& last = m_lines.back();
-        if (line.at - last.at < std::chrono::seconds(30) && text::lower(last.text) == text::lower(line.text)) {
+        if (msg.bits == 0 && line.at - last.at < std::chrono::seconds(30)
+            && text::lower(last.text) == text::lower(line.text)) {
             ++last.repeats;
             last.at = line.at;  // mientras se repita no se borra
             m_dirty = true;
