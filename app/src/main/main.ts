@@ -76,6 +76,7 @@ async function handle(c: Controller, name: string, value: unknown): Promise<void
       const mapping = value as { rewardId: string; action: string };
       return c.setMapping(String(mapping.rewardId), String(mapping.action));
     }
+    case "testReward": return c.testReward(String(value));
     case "setReplies": return c.setReplies(value === true);
     case "regenerateToken": return c.regenerateToken();
     case "setPort": return c.setPort(Number(value));

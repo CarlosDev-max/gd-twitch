@@ -71,6 +71,14 @@ function renderRewards(state: ViewState): void {
     select.value = state.mappings[reward.id] ?? "ignore";
     select.addEventListener("change", () => void run("setMapping", { rewardId: reward.id, action: select.value }));
     row.append(name, select);
+    if (select.value !== "ignore") {
+      const test = document.createElement("button");
+      test.className = "secondary small";
+      test.textContent = "Probar";
+      test.setAttribute("aria-label", `Probar ${reward.title} en el juego`);
+      test.addEventListener("click", () => void run("testReward", reward.id));
+      row.append(test);
+    }
     if (!reward.needsInput && state.actions.find((a) => a.id === select.value)?.needsInput) {
       const warning = document.createElement("p");
       warning.className = "warning";

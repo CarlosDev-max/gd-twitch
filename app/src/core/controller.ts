@@ -260,6 +260,23 @@ export class Controller {
     this.save();
   }
 
+  /** Manda al juego un canje de mentira, para probar una recompensa sin gastar puntos. */
+  testReward(rewardId: string): void {
+    const reward = this.rewards.find((r) => r.id === rewardId);
+    const action = this.deps.settings.mappings[rewardId];
+    if (!reward || !action) throw new Error("Primero elegí qué hace esa recompensa");
+    // sin juego no se manda: quedaría en espera y aparecería de sorpresa más tarde
+    if (!this.bridge.channel) throw new Error("El juego no está conectado");
+    this.bridge.sendRedeem({
+      id: `prueba-${randomBytes(6).toString("hex")}`,
+      login: "prueba",
+      displayName: "Prueba",
+      action,
+      input: action === "request" ? "128" : action === "effect:viewer" ? "azar" : "",
+    });
+    this.note(`Prueba enviada: "${reward.title}"`);
+  }
+
   setReplies(enabled: boolean): void {
     this.deps.settings.repliesEnabled = enabled;
     if (!enabled) this.replies.clear();
