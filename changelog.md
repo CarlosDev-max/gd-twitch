@@ -12,6 +12,7 @@
 - Recorta el spam de letras, junta repetidos y destaca menciones, bits y gente nueva.
 - `!chatclear`, `!chatoff` y `!chaton` para mods.
 - Opción para mostrar en pantalla solo a subs, VIPs y mods.
+- Palabras a resaltar, elegidas por vos.
 
 **Efectos**
 - Contador en pantalla con quién activó cada uno, y límite de efectos a la vez.

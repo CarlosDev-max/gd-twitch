@@ -13,6 +13,7 @@ namespace gdt {
         std::vector<std::string> hiddenUsers;   // no se muestran en pantalla (bots)
         std::vector<std::string> blockedUsers;  // ignorados por todos los módulos
         std::vector<std::string> words;
+        std::vector<std::string> highlights;    // mensajes que se destacan en pantalla
         bool hideLinks = true;
     };
 

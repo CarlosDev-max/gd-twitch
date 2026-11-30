@@ -54,6 +54,7 @@ void App::loadFilters() {
     m_filters.hiddenUsers = moderation::parseList(settingString("chat-hidden-users"));
     m_filters.blockedUsers = moderation::parseList(settingString("blocked-users"));
     m_filters.words = moderation::parseList(settingString("blocked-words"));
+    m_filters.highlights = moderation::parseList(settingString("chat-highlight-words"));
     m_filters.hideLinks = settingBool("hide-links");
 }
 

@@ -56,6 +56,8 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
         line.highlight = {40, 150, 190, 90};
     }
 
+    // mismas reglas que las palabras bloqueadas, pero para destacar
+    if (moderation::containsBlocked(filters.highlights, msg.text)) line.highlight = {50, 160, 90, 110};
     if (settingBool("chat-highlight-mentions") && text::mentions(msg.text, App::get().channel()))
         line.highlight = {134, 76, 232, 120};
     // los bits se destacan siempre: es alguien que está apoyando el directo

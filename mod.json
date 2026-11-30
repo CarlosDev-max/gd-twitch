@@ -41,6 +41,7 @@
 		"chat-group-repeats": {"type": "bool", "name": "Juntar mensajes iguales", "description": "Si varios escriben lo mismo seguido, se muestra una sola vez con x2, x3...", "default": true},
 		"chat-highlight-mentions": {"type": "bool", "name": "Resaltar menciones", "description": "Marca con otro fondo los mensajes que te nombran con @tucanal.", "default": true},
 		"chat-highlight-new": {"type": "bool", "name": "Marcar a los nuevos", "description": "Pone [NUEVO] a quien escribe por primera vez en tu canal.", "default": true},
+		"chat-highlight-words": {"type": "string", "name": "Palabras a resaltar", "description": "Separadas por coma. Los mensajes que las traen salen destacados. gg* tambien destaca ggs.", "default": ""},
 		"chat-hidden-users": { "type": "string", "name": "Usuarios ocultos", "description": "Separados por coma. Utiles para bots.", "default": "nightbot,streamelements" },
 
 		"effects-title": { "type": "title", "name": "Efectos del chat" },
