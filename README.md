@@ -30,9 +30,9 @@ a los valores de fábrica la página que estás viendo.
 | Sección | Qué hay |
 |---|---|
 | Inicio | Estado, canal (podés pegar el link), los tres módulos, la cola y frenar efectos |
-| Chat | **Aspecto:** posición, tamaño, ancho, fondo, renglones e insignias. **Opciones:** borrado, margen y usuarios ocultos |
+| Chat | **Aspecto:** posición, tamaño, ancho, fondo, renglones e insignias. **Opciones:** borrado, margen y usuarios ocultos. **Mensajes:** spam, repetidos, menciones y nuevos |
 | Efectos | **Probar**, **Activar** (`!fx`, bits y canje), **Tiempos** (duración, esperas y contador) y **Cuáles** |
-| Pedidos | **Cola** (límites y avisos) y **Datos** (qué se consulta de cada nivel) |
+| Pedidos | **Cola** (límites y prioridades), **Avisos** y **Datos** (consultas y filtros) |
 | Moderación | Usuarios y palabras bloqueados, y links |
 | App | Solo Windows: conectar la app opcional |
 
@@ -48,17 +48,27 @@ a los valores de fábrica la página que estás viendo.
 
 | Comando | Quién | Qué hace |
 |---|---|---|
-| `!fx <efecto>` | Todos (si está activado), con cooldown | Activa un efecto |
+| `!fx <efecto>`, `!fx azar` | Todos (o solo subs), con cooldown | Activa un efecto |
+| `!fx` o `!fx lista` * | Todos | Dice qué efectos hay |
 | `!fxstop`, `!fxstart` | Streamer y mods | Frena o reanuda los efectos |
+| `!fxclear` | Streamer y mods | Corta los activos, sin frenar los siguientes |
 | `!req <id>` / `!request <id>` | Todos o solo subs y mods | Pide un nivel |
 | `!unreq` | Quien pidió | Borra su último pedido |
+| `!cola`, `!pos` * | Todos | Qué niveles siguen y en qué lugar están los tuyos |
 | `!reqopen`, `!reqclose` | Streamer y mods | Abre o cierra la cola |
 | `!reqdel <id>`, `!reqclear` | Streamer y mods | Borra un pedido o toda la cola |
 | `!reqban <id>`, `!requnban <id>` | Streamer y mods | Bloquea o desbloquea un nivel |
+| `!nivel`, `!intentos` * | Todos | Qué nivel estás jugando y cuántos intentos llevás |
+| `!chatclear`, `!chatoff`, `!chaton` | Streamer y mods | Limpia, oculta o muestra el chat en pantalla |
+
+\* Responden en el chat, así que necesitan la app conectada. De un nivel sin subir, `!nivel` no dice
+el nombre.
 
 Efectos: `voltear`/`flip`, `espejo`/`mirror`, `inclinar`/`tilt`, `zoom`, `temblor`/`shake`,
-`oscuridad`/`dark`, `invisible`. Son solo visuales: no tocan físicas, hitboxes ni velocidad.
-Igual, si estás grabando un récord para una lista, apagá el módulo.
+`oscuridad`/`dark`, `invisible`, `mareo`/`wave`. Son solo visuales: no tocan físicas, hitboxes ni
+velocidad. Igual, si estás grabando un récord para una lista, apagá el módulo. En Efectos → Tiempos
+elegís cuántos pueden estar activos a la vez (3 de fábrica); el contador muestra quién activó cada
+uno.
 
 **Bits:** poné el mínimo en Efectos → Activar; sirve un mensaje como `Cheer100 espejo`.
 **Puntos del canal sin la app:** la recompensa tiene que **pedir texto**. Canjeala una vez con
@@ -66,21 +76,37 @@ Efectos prendido y, en el juego, andá a Efectos → Activar → "Usar último c
 Los pagos (bits o puntos) no se pierden por cooldown: esperan hasta que entres a un nivel
 (máximo 20 en espera; no se guardan si cerrás el juego o apagás el módulo).
 
+## Chat en pantalla
+
+Recorta las letras repetidas (`JAAAAAAAAA`), junta los mensajes iguales con un contador y destaca
+los que te nombran, los que traen bits y a quien escribe por primera vez. Cada cosa se ajusta en
+Chat → Mensajes (los bits se destacan siempre).
+
 ## Level requests
 
-Cada pedido se completa con **nombre, creador y dificultad** desde el servidor de GD, de a un nivel
-cada 2 segundos. Los demons suman el tier de [GDDL](https://gdladder.com). Los extremes muestran, en
+Cada pedido se completa con **nombre, creador, dificultad, estrellas, largo y tipo de rate** desde el
+servidor de GD, de a un nivel cada 2 segundos. Los demons suman el tier de [GDDL](https://gdladder.com). Los extremes muestran, en
 su lugar, el puesto en [AREDL](https://aredl.net) y el enjoyment de **EDEL** (de 0 a 100) que publica
 la misma API; "(pendiente)" aparece cuando AREDL lo marca así. Si un nivel no tiene alguno de esos
-datos, se omite. Se puede apagar en Pedidos → Datos.
+datos, se omite. En los extremes de plataforma se consulta la lista AREPL. Se puede apagar en
+Pedidos → Datos.
+
+- **Canjes primero:** los pedidos pagados con puntos pasan delante de los gratis.
+- **No repetir jugados:** un nivel que ya abriste no se vuelve a aceptar hasta cerrar el juego.
+- **Filtros:** podés aceptar solo niveles con rate o rechazar los de plataforma. Se aplican cuando
+  llegan los datos del nivel, así que necesitan "Nombre, creador y dificultad".
+- El ID se encuentra aunque venga como `#128` o con texto alrededor, mientras haya un solo número
+  que pueda ser un ID.
+
+En la cola también podés copiar un ID o la lista entera, y **Saltar** un nivel al final.
 
 **Abrir** y **Al azar** sacan el pedido y abren la búsqueda del juego con ese ID. No funcionan desde
 adentro de un nivel o del editor, para no hacerte perder progreso.
 
 ## Moderación
 
-En la sección Moderación: usuarios bloqueados (se ignoran en todos los módulos), palabras bloqueadas y ocultar
-links. Las palabras y los links solo afectan lo que se **muestra** en el chat en pantalla. Los bots
+En la sección Moderación: usuarios bloqueados (se ignoran en todos los módulos), palabras bloqueadas
+(`spam*` tapa todo lo que empiece así) y ocultar links. Las palabras y los links solo afectan lo que se **muestra** en el chat en pantalla. Los bots
 conocidos se ocultan con "usuarios ocultos".
 
 ## App opcional (Windows)
@@ -92,7 +118,8 @@ elegir qué hace cada recompensa. El mod funciona sin ella.
    redirección `http://localhost`, tipo de cliente **Public**. Pegá el Client ID en la app.
 2. Tocá "Iniciar sesión con Twitch" e ingresá el código en la página que se abre.
 3. Tocá "Copiar código" en la app y, en el juego, andá a App → "Pegar código de la app".
-4. Elegí qué hace cada recompensa.
+4. Elegí qué hace cada recompensa. Con **Probar** mandás un canje de mentira al juego, sin gastar
+   puntos.
 
 - Los canjes de puntos del canal requieren ser Afiliado o Partner.
 - Con la app conectada, el "ID de canje" del mod no se usa: las recompensas se eligen en la app.

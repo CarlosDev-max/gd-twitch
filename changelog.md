@@ -1,0 +1,28 @@
+# Cambios
+
+## 0.2.0-alpha.1
+
+**Configuración**
+- Ventana nueva dentro del juego, con secciones, ayuda en cada ajuste y "Restablecer" por página.
+- Botón con ícono propio; ahora también aparece en el menú de pausa.
+
+**Chat en pantalla**
+- Varios renglones por mensaje, insignias, posiciones nuevas y se mueve arrastrando.
+- Recorta el spam de letras, junta repetidos y destaca menciones, bits y gente nueva.
+- `!chatclear`, `!chatoff` y `!chaton` para mods.
+
+**Efectos**
+- Contador en pantalla con quién activó cada uno, y límite de efectos a la vez.
+- Efecto nuevo "mareo", `!fx azar`, `!fx lista`, `!fxstop`, `!fxstart` y `!fxclear`.
+- Opción para dejar `!fx` solo a subs.
+
+**Level requests**
+- Datos del nivel: nombre, creador, dificultad, estrellas, largo, rate, tier de GDDL, AREDL/AREPL y EDEL.
+- Canjes primero, no repetir jugados y filtros por rate o plataforma.
+- Copiar y saltar desde la cola; `!cola`, `!pos`, `!nivel` e `!intentos` en el chat.
+
+**Moderación**
+- Usuarios y palabras bloqueadas (con comodín `*`) y ocultar links.
+
+**App e instalador**
+- App opcional para Windows y asistente de instalación.
