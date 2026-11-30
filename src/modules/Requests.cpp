@@ -28,6 +28,9 @@ void Requests::setOpen(bool open) {
 void Requests::remove(int levelId) {
     if (m_queue.take(levelId)) this->save();
 }
+void Requests::skip(int levelId) {
+    if (m_queue.moveToBack(levelId)) this->save();
+}
 void Requests::block(int levelId) {
     m_queue.block(levelId);
     this->save();

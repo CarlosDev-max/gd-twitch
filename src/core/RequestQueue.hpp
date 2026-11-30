@@ -48,6 +48,8 @@ namespace gdt {
         LevelRequest* find(int levelId);
         // Lugar en la cola contando desde 1; 0 si no está
         size_t position(int levelId) const;
+        // "Saltar": el nivel pasa al final
+        bool moveToBack(int levelId);
 
         // Niveles que el streamer ya abrió. No se guardan: valen mientras el juego sigue abierto
         void markPlayed(int levelId) { m_played.insert(levelId); }

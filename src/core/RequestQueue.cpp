@@ -73,6 +73,13 @@ size_t RequestQueue::position(int levelId) const {
     return 0;
 }
 
+bool RequestQueue::moveToBack(int levelId) {
+    auto item = this->take(levelId);
+    if (!item) return false;
+    m_items.push_back(std::move(*item));
+    return true;
+}
+
 void RequestQueue::block(int levelId) {
     m_blocked.insert(levelId);
     this->take(levelId);

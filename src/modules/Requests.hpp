@@ -21,6 +21,7 @@ namespace gdt {
                     std::string const& replyTo, bool paid);
         void setOpen(bool open);
         void remove(int levelId);
+        void skip(int levelId);
         void block(int levelId);
         void unblockAll();
         void clear();

@@ -1,6 +1,7 @@
 #include "Popups.hpp"
 #include "Common.hpp"
 #include "../App.hpp"
+#include <Geode/ui/Notification.hpp>
 
 using namespace geode::prelude;
 
@@ -66,19 +67,27 @@ protected:
             ui::label(m_content, extra, {18.f, y - 11.f}, .45f, 240.f, "chatFont.fnt", 0.f)
                 ->setColor({170, 210, 255});
 
-            ui::button(menu, "Abrir", {298.f, y}, .55f, [this, levelId](auto) {
+            ui::button(menu, "Abrir", {326.f, y + 8.f}, .45f, [this, levelId](auto) {
                 if (!App::get().requests.canPlay()) return;
                 // onClose destruye este botón (y sus capturas): copiar el ID antes
                 int id = levelId;
                 this->onClose(nullptr);
                 App::get().requests.play(id);
             });
-            ui::button(menu, "Bloq.", {354.f, y}, .45f, [levelId](auto) {
+            ui::button(menu, "X", {390.f, y + 8.f}, .45f, [levelId](auto) { App::get().requests.remove(levelId); });
+            // abajo, las acciones de todos los días en chico
+            ui::button(menu, "ID", {290.f, y - 9.f}, .35f, [levelId](auto) {
+                clipboard::write(std::to_string(levelId));
+                Notification::create("ID copiado", NotificationIcon::Success)->show();
+            });
+            ui::button(menu, "Saltar", {336.f, y - 9.f}, .35f, [levelId](auto) {
+                App::get().requests.skip(levelId);
+            });
+            ui::button(menu, "Bloq.", {388.f, y - 9.f}, .35f, [levelId](auto) {
                 createQuickPopup("Bloquear nivel",
                     fmt::format("Sacar el nivel {} y no aceptarlo mas?", levelId), "No", "Bloquear",
                     [levelId](auto, bool yes) { if (yes) App::get().requests.block(levelId); });
             });
-            ui::button(menu, "X", {398.f, y}, .55f, [levelId](auto) { App::get().requests.remove(levelId); });
         }
 
         ui::label(m_content, fmt::format("Pagina {}/{} - {} en cola", m_page + 1, pages, items.size()),
