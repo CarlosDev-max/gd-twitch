@@ -70,6 +70,7 @@
 		"requests-no-repeat": {"type": "bool", "name": "No repetir jugados", "description": "No acepta de nuevo un nivel que ya abriste desde la cola. Se olvida al cerrar el juego.", "default": true},
 		"requests-paid-first": {"type": "bool", "name": "Canjes primero", "description": "Los pedidos con puntos del canal pasan delante de los gratis.", "default": true},
 		"requests-notify": { "type": "bool", "name": "Avisar pedidos nuevos", "description": "Nunca avisa mientras estas en un nivel.", "default": true },
+		"requests-sound": {"type": "bool", "name": "Sonido en pedidos nuevos", "description": "Un sonido corto del juego junto con el aviso. Nunca suena mientras estas en un nivel.", "default": false},
 		"requests-chat-info": {"type": "bool", "name": "Comandos !cola y !pos", "description": "Responde en el chat que niveles siguen y en que lugar esta cada uno. Necesita la app.", "default": true},
 		"requests-announce": {"type": "bool", "name": "Avisar en el chat al abrir", "description": "Cuando abris un nivel de la cola, avisa en el chat cual es y quien lo pidio. Necesita la app.", "default": true},
 		"requests-fetch-info": { "type": "bool", "name": "Traer datos del nivel", "description": "Nombre, creador y dificultad desde el servidor de GD.", "default": true },

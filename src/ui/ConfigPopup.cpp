@@ -628,6 +628,7 @@ protected:
             });
         } else if (s_page == 1) {
             this->toggleRow("requests-notify", "Avisar en el juego");
+            this->toggleRow("requests-sound", "Sonido al llegar uno");
             this->toggleRow("requests-chat-info", "Comandos !cola y !pos");
             this->toggleRow("requests-announce", "Avisar al abrir un nivel");
             this->noteRow("Los avisos en el chat necesitan la app (solo Windows)");

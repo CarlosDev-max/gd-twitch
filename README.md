@@ -31,7 +31,7 @@ a los valores de fábrica la página que estás viendo.
 |---|---|
 | Inicio | Estado, canal (podés pegar el link), los tres módulos, la cola y frenar efectos |
 | Chat | **Aspecto:** posición, tamaño, ancho, fondo, renglones e insignias. **Opciones:** borrado, margen y usuarios ocultos. **Mensajes:** spam, repetidos, menciones y nuevos |
-| Efectos | **Probar**, **Activar** (`!fx`, bits y canje), **Tiempos** (duración, esperas y contador) y **Cuáles** |
+| Efectos | **Probar**, **Activar** (`!fx`, bits y canje), **Tiempos** (duración, esperas y protección), **Cuáles** y **HUD** (contador) |
 | Pedidos | **Cola** (límites y prioridades), **Avisos** y **Datos** (consultas y filtros) |
 | Moderación | Usuarios y palabras bloqueados, y links |
 | App | Solo Windows: conectar la app opcional |
@@ -92,6 +92,7 @@ la misma API; "(pendiente)" aparece cuando AREDL lo marca así. Si un nivel no t
 datos, se omite. En los extremes de plataforma se consulta la lista AREPL. Se puede apagar en
 Pedidos → Datos.
 
+- **Sonido:** opcionalmente suena algo corto cuando llega un pedido y no estás en un nivel.
 - **Canjes primero:** los pedidos pagados con puntos pasan delante de los gratis.
 - **No repetir jugados:** un nivel que ya abriste no se vuelve a aceptar hasta cerrar el juego.
 - **Filtros:** podés aceptar solo niveles con rate o rechazar los de plataforma. Se aplican cuando

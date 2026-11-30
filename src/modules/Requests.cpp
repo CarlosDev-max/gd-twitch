@@ -95,8 +95,10 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
     }
     this->save();
     answer(fmt::format("agregue el nivel {} (lugar {})", *levelId, m_queue.position(*levelId)));
-    if (settingBool("requests-notify") && !PlayLayer::get()) {
-        Notification::create(fmt::format("{} pidio el nivel {}", name, *levelId), NotificationIcon::Info)->show();
+    if (!PlayLayer::get()) {  // en un nivel ni se ve ni se oye nada
+        if (settingBool("requests-notify"))
+            Notification::create(fmt::format("{} pidio el nivel {}", name, *levelId), NotificationIcon::Info)->show();
+        if (settingBool("requests-sound")) FMODAudioEngine::sharedEngine()->playEffect("reward01.ogg");
     }
     return true;
 }
