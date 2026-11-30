@@ -485,6 +485,7 @@ protected:
             this->toggleRow("chat-badges", "Insignias");
         } else if (s_page == 2) {
             this->toggleRow("chat-trim-spam", "Recortar letras repetidas");
+            this->toggleRow("chat-group-repeats", "Juntar mensajes iguales");
         } else {
             this->numberRow("chat-fade-seconds", "Borrar mensajes", 5, " s", "Nunca");
             this->toggleRow("chat-hide-in-level", "Ocultar mientras jugas");

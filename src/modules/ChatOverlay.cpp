@@ -39,6 +39,15 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
     else if (msg.vip) line.badge = "[VIP]", line.badgeColor = {255, 110, 200};
     else if (msg.subscriber) line.badge = "[SUB]", line.badgeColor = {180, 140, 255};
 
+    if (settingBool("chat-group-repeats") && !m_lines.empty()) {
+        auto& last = m_lines.back();
+        if (line.at - last.at < std::chrono::seconds(30) && text::lower(last.text) == text::lower(line.text)) {
+            ++last.repeats;
+            last.at = line.at;  // mientras se repita no se borra
+            m_dirty = true;
+            return;
+        }
+    }
     m_lines.push_back(std::move(line));
     while (m_lines.size() > 15) m_lines.pop_front();
     m_dirty = true;
@@ -140,7 +149,8 @@ void ChatOverlay::rebuild() {
         addHeader(message.name + ":", message.color, width * .4f);
 
         // la primera línea va después del nombre; las siguientes ocupan todo el ancho
-        auto lines = layout::wrap(message.text, std::min(perMessage, maxRows - rows),
+        auto shown = message.repeats > 1 ? fmt::format("{} x{}", message.text, message.repeats) : message.text;
+        auto lines = layout::wrap(shown, std::min(perMessage, maxRows - rows),
             [&](size_t index, std::string const& value) {
                 measure->setString(value.c_str());
                 float room = width - kPad - (index == 0 ? indent : kPad + 6.f);
