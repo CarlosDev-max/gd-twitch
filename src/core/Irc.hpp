@@ -17,6 +17,7 @@ namespace gdt {
         std::string id, login, displayName, color, text, rewardId;
         int bits = 0;
         bool broadcaster = false, moderator = false, subscriber = false, vip = false;
+        bool firstMessage = false;  // primera vez que escribe en el canal
         bool canModerate() const { return broadcaster || moderator; }
     };
 

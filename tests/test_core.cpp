@@ -1,4 +1,5 @@
 #include "../src/core/Step.hpp"
+#include "../src/core/Irc.hpp"
 #include "../src/core/LevelCommands.hpp"
 #include "../src/core/Bridge.hpp"
 #include "../src/core/EffectEngine.hpp"
@@ -255,6 +256,9 @@ static void testNewCore() {
     CHECK(text::mentions("hola @CarlosDev!", "carlosdev") && text::mentions("@carlosdev", "CarlosDev"));
     CHECK(!text::mentions("@carlosdev_2 hola", "carlosdev") && !text::mentions("carlosdev", "carlosdev"));
     CHECK(!text::mentions("@alguien", ""));
+
+    auto first = toChatMessage(*parseIrc("@first-msg=1 :nuevo!nuevo@x PRIVMSG #canal :hola"));
+    CHECK(first && first->firstMessage);
 
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);

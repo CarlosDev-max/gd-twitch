@@ -38,6 +38,7 @@
 		"chat-trim-spam": {"type": "bool", "name": "Recortar letras repetidas", "description": "JAJAAAAAAAAAAAA se muestra con pocas letras para que no ocupe todo. Los numeros no se tocan.", "default": true},
 		"chat-group-repeats": {"type": "bool", "name": "Juntar mensajes iguales", "description": "Si varios escriben lo mismo seguido, se muestra una sola vez con x2, x3...", "default": true},
 		"chat-highlight-mentions": {"type": "bool", "name": "Resaltar menciones", "description": "Marca con otro fondo los mensajes que te nombran con @tucanal.", "default": true},
+		"chat-highlight-new": {"type": "bool", "name": "Marcar a los nuevos", "description": "Pone [NUEVO] a quien escribe por primera vez en tu canal.", "default": true},
 		"chat-hidden-users": { "type": "string", "name": "Usuarios ocultos", "description": "Separados por coma. Utiles para bots.", "default": "nightbot,streamelements" },
 
 		"effects-title": { "type": "title", "name": "Efectos del chat" },

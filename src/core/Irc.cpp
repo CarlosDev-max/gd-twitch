@@ -82,6 +82,7 @@ std::optional<ChatMessage> toChatMessage(IrcMessage const& m) {
     c.moderator = m.tag("mod") == "1";
     c.subscriber = m.tag("subscriber") == "1" || badges.find(",founder/") != std::string::npos;
     c.vip = badges.find(",vip/") != std::string::npos;
+    c.firstMessage = m.tag("first-msg") == "1";
     return c;
 }
 

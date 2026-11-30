@@ -38,6 +38,10 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
     else if (msg.moderator) line.badge = "[MOD]", line.badgeColor = {90, 220, 110};
     else if (msg.vip) line.badge = "[VIP]", line.badgeColor = {255, 110, 200};
     else if (msg.subscriber) line.badge = "[SUB]", line.badgeColor = {180, 140, 255};
+    if (msg.firstMessage && settingBool("chat-highlight-new")) {
+        if (line.badge.empty()) line.badge = "[NUEVO]", line.badgeColor = {90, 220, 255};
+        line.highlight = {40, 150, 190, 90};
+    }
 
     if (settingBool("chat-highlight-mentions") && text::mentions(msg.text, App::get().channel()))
         line.highlight = {134, 76, 232, 120};
