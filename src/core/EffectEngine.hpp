@@ -8,7 +8,7 @@
 #include <string_view>
 
 namespace gdt {
-    enum class Effect { Flip, Mirror, Tilt, Zoom, Shake, Dark, Invisible, Count };
+    enum class Effect { Flip, Mirror, Tilt, Zoom, Shake, Dark, Invisible, Wave, Count };
     constexpr size_t kEffectCount = static_cast<size_t>(Effect::Count);
 
     struct EffectInfo {
@@ -25,7 +25,7 @@ namespace gdt {
         std::string rewardId;
         double duration = 8, globalCooldown = 15, userCooldown = 60;
         size_t maxActive = 3;
-        std::array<bool, kEffectCount> allowed{true, true, true, true, true, true, true};
+        std::array<bool, kEffectCount> allowed{true, true, true, true, true, true, true, true};
         unsigned seed = 0;  // número al azar para "!fx azar"
     };
 

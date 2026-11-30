@@ -12,6 +12,7 @@ export const ACTIONS = [
   { id: "effect:shake", label: "Efecto: temblor (shake)", needsInput: false },
   { id: "effect:dark", label: "Efecto: oscuridad (dark)", needsInput: false },
   { id: "effect:invisible", label: "Efecto: invisible", needsInput: false },
+  { id: "effect:wave", label: "Efecto: mareo (wave)", needsInput: false },
 ] as const;
 
 export function isAction(value: unknown): value is string {

@@ -7,7 +7,7 @@ namespace gdt {
 EffectInfo const& effectInfo(Effect e) {
     static constexpr EffectInfo kInfo[kEffectCount] = {
         {"flip", "voltear"}, {"mirror", "espejo"}, {"tilt", "inclinar"}, {"zoom", "zoom"},
-        {"shake", "temblor"}, {"dark", "oscuridad"}, {"invisible", "invisible"},
+        {"shake", "temblor"}, {"dark", "oscuridad"}, {"invisible", "invisible"}, {"wave", "mareo"},
     };
     return kInfo[static_cast<size_t>(e)];
 }

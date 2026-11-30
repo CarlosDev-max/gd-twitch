@@ -4,6 +4,7 @@
 #include "../core/Text.hpp"
 #include <Geode/modify/PlayLayer.hpp>
 #include <Geode/ui/Notification.hpp>
+#include <cmath>
 
 using namespace geode::prelude;
 
@@ -201,7 +202,7 @@ void Effects::frame(PlayLayer* layer, EffectVisuals& v) {
     auto on = [&](Effect e) { return m_engine.active(e); };
 
     bool wantsTransform = on(Effect::Flip) || on(Effect::Mirror) || on(Effect::Tilt)
-        || on(Effect::Zoom) || on(Effect::Shake);
+        || on(Effect::Zoom) || on(Effect::Shake) || on(Effect::Wave);
     if (wantsTransform) {
         if (!v.transformed) {
             v.position = layer->getPosition();
@@ -211,7 +212,12 @@ void Effects::frame(PlayLayer* layer, EffectVisuals& v) {
             v.transformed = true;
         }
         float zoom = on(Effect::Zoom) ? 1.35f : 1.f;
-        layer->setRotation(v.rotation + (on(Effect::Flip) ? 180.f : 0.f) + (on(Effect::Tilt) ? 12.f : 0.f));
+        float sway = 0.f;
+        if (on(Effect::Wave)) {
+            v.waveTime += dt;
+            sway = static_cast<float>(std::sin(v.waveTime * 2.4) * 8.0);
+        } else v.waveTime = 0;
+        layer->setRotation(v.rotation + (on(Effect::Flip) ? 180.f : 0.f) + (on(Effect::Tilt) ? 12.f : 0.f) + sway);
         layer->setScaleX(v.scaleX * zoom * (on(Effect::Mirror) ? -1.f : 1.f));
         layer->setScaleY(v.scaleY * zoom);
         CCPoint offset{0.f, 0.f};

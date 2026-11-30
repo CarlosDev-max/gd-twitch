@@ -283,6 +283,8 @@ static void testNewCore() {
 
     CHECK(allowedNames(lottery) == "zoom");
 
+    CHECK(parseEffect("mareo") == Effect::Wave && parseEffect("!wave") == Effect::Wave);
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

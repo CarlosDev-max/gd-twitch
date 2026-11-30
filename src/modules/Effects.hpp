@@ -15,6 +15,7 @@ namespace gdt {
         geode::Ref<cocos2d::CCNode> dark;
         std::chrono::steady_clock::time_point lastFrame{};
         bool done = false;  // nivel completado
+        double waveTime = 0;  // por dónde va el balanceo de "mareo"
     };
 
     // Todos los efectos son visuales: no tocan físicas, hitboxes ni velocidad.

@@ -226,6 +226,21 @@ protected:
         });
     }
 
+    // Interruptor con su nombre en una grilla de dos columnas
+    void toggleCell(char const* key, char const* text, size_t index) {
+        size_t column = index % 2, row = index / 2;
+        float left = kLeft + 6.f + column * (kRight - kLeft - 8.f) / 2;
+        float y = kRowsTop - 20.f - row * 34.f;
+        ui::label(m_content, text, {left + 4.f, y}, .36f, 96.f, "bigFont.fnt", 0.f);
+        auto toggle = CCMenuItemExt::createTogglerWithStandardSprites(.55f, [key](CCMenuItemToggler* t) {
+            Mod::get()->setSettingValue<bool>(key, !t->isToggled());
+        });
+        toggle->toggle(settingBool(key));
+        toggle->setPosition({left + 120.f, y});
+        m_menu->addChild(toggle);
+        m_keys.push_back(key);
+    }
+
     void arrow(CCPoint position, bool right, geode::Function<void()> callback) {
         // el área que se toca es más grande que el dibujo
         auto face = CCNode::create();
@@ -551,14 +566,14 @@ protected:
                 this->toggleRow("effects-hud", "Contador en pantalla");
                 this->selectorRow("effects-hud-position", "Esquina del contador", kCorners);
                 return this->footer({});
-            default:
-                this->toggleRow("effect-flip", "Voltear (flip)");
-                this->toggleRow("effect-mirror", "Espejo (mirror)");
-                this->toggleRow("effect-tilt", "Inclinar (tilt)");
-                this->toggleRow("effect-zoom", "Zoom");
-                this->toggleRow("effect-shake", "Temblor (shake)");
-                this->toggleRow("effect-dark", "Oscuridad (dark)");
-                this->toggleRow("effect-invisible", "Invisible");
+            default: {
+                static constexpr char const* kNames[kEffectCount][2] = {
+                    {"effect-flip", "Voltear"}, {"effect-mirror", "Espejo"}, {"effect-tilt", "Inclinar"},
+                    {"effect-zoom", "Zoom"}, {"effect-shake", "Temblor"}, {"effect-dark", "Oscuridad"},
+                    {"effect-invisible", "Invisible"}, {"effect-wave", "Mareo"},
+                };
+                for (size_t i = 0; i < kEffectCount; ++i) this->toggleCell(kNames[i][0], kNames[i][1], i);
+            }
                 return this->footer({});
         }
     }
