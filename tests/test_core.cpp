@@ -264,6 +264,15 @@ static void testNewCore() {
     CHECK(wild.size() == 2 && moderation::containsBlocked(wild, "que spammer"));
     CHECK(!moderation::containsBlocked(wild, "antispam") && !moderation::containsBlocked(wild, "mano"));
 
+    EffectEngine crowded;
+    EffectRules one;
+    one.maxActive = 1;
+    one.globalCooldown = one.userCooldown = 0;
+    CHECK(crowded.submit({Effect::Flip, "a", "A", false}, one, 0, true));
+    CHECK(!crowded.submit({Effect::Zoom, "b", "B", false}, one, 1, true));  // cupo lleno
+    CHECK(!crowded.submit({Effect::Zoom, "p", "P", true}, one, 2, true) && crowded.pending() == 1);
+    CHECK(!crowded.tick(1, one) && crowded.tick(20, one) && crowded.activeCount() == 1);
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

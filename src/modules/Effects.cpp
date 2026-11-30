@@ -20,6 +20,7 @@ EffectRules Effects::rules() {
     r.minBits = settingInt("effects-min-bits");
     r.rewardId = settingString("effects-reward-id");
     r.duration = settingInt("effects-duration");
+    r.maxActive = settingInt("effects-max-active");
     r.globalCooldown = settingInt("effects-global-cooldown");
     r.userCooldown = settingInt("effects-user-cooldown");
     for (size_t i = 0; i < kEffectCount; ++i)

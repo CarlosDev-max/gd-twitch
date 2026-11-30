@@ -544,6 +544,7 @@ protected:
             }
             case 2:
                 this->numberRow("effects-duration", "Duracion", 1, " s");
+                this->numberRow("effects-max-active", "Efectos a la vez", 1);
                 this->numberRow("effects-global-cooldown", "Espera general", 5, " s", "Sin");
                 this->numberRow("effects-user-cooldown", "Espera por usuario", 15, " s", "Sin");
                 this->toggleRow("effects-practice-only", "Solo en practica");

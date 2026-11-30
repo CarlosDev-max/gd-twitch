@@ -24,6 +24,7 @@ namespace gdt {
         int minBits = 0;  // 0 = bits desactivados
         std::string rewardId;
         double duration = 8, globalCooldown = 15, userCooldown = 60;
+        size_t maxActive = 3;
         std::array<bool, kEffectCount> allowed{true, true, true, true, true, true, true};
     };
 
@@ -48,6 +49,7 @@ namespace gdt {
         bool active(Effect e) const { return m_remaining[static_cast<size_t>(e)] > 0; }
         double remaining(Effect e) const { return m_remaining[static_cast<size_t>(e)]; }
         size_t pending() const { return m_pending.size(); }
+        size_t activeCount() const;
         std::deque<EffectRequest> const& pendingRequests() const { return m_pending; }
         // Botón de pánico: apaga lo activo y no deja empezar nada nuevo.
         // Los pagos que lleguen mientras tanto quedan esperando.

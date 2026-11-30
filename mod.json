@@ -47,6 +47,7 @@
 		"effects-min-bits": { "type": "int", "name": "Bits minimos", "description": "Un cheer con al menos esta cantidad y el nombre del efecto lo activa. 0 = desactivado.", "default": 0, "min": 0, "max": 100000 },
 		"effects-reward-id": { "type": "string", "name": "ID del canje de puntos", "description": "La recompensa de puntos tiene que pedir texto. Canjeala una vez y usa el boton Usar ultimo canje.", "default": "" },
 		"effects-duration": { "type": "int", "name": "Duracion (seg)", "description": "Cuantos segundos dura cada efecto.", "default": 8, "min": 1, "max": 60 },
+		"effects-max-active": {"type": "int", "name": "Efectos a la vez", "description": "Maximo de efectos activos juntos. Con el cupo lleno, los gratis se ignoran y los pagos esperan.", "default": 3, "min": 1, "max": 7},
 		"effects-global-cooldown": { "type": "int", "name": "Cooldown general (seg)", "description": "Espera entre un !fx y el siguiente, sin importar quien lo pida.", "default": 15, "min": 0, "max": 600 },
 		"effects-user-cooldown": { "type": "int", "name": "Cooldown por usuario (seg)", "description": "Cuanto espera cada persona para volver a usar !fx.", "default": 60, "min": 0, "max": 3600 },
 		"effects-hud": { "type": "bool", "name": "Mostrar efectos activos", "description": "Muestra que efectos estan activos y cuanto les queda.", "default": true },

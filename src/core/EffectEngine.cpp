@@ -1,5 +1,6 @@
 #include "EffectEngine.hpp"
 #include "Text.hpp"
+#include <algorithm>
 
 namespace gdt {
 
@@ -41,17 +42,21 @@ std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRul
     return EffectRequest{*effect, msg.login, msg.displayName, paid};
 }
 
+size_t EffectEngine::activeCount() const {
+    return std::count_if(m_remaining.begin(), m_remaining.end(), [](double t) { return t > 0; });
+}
+
 bool EffectEngine::submit(EffectRequest const& r, EffectRules const& rules, double now, bool canApply) {
     if (m_paused) canApply = false;
     if (r.paid) {
-        if (canApply && m_pending.empty() && !active(r.effect)) {
+        if (canApply && m_pending.empty() && !active(r.effect) && activeCount() < rules.maxActive) {
             activate(r.effect, rules.duration);
             return true;
         }
         if (m_pending.size() < kMaxPending) m_pending.push_back(r);
         return false;
     }
-    if (!canApply || active(r.effect)) return false;
+    if (!canApply || active(r.effect) || activeCount() >= rules.maxActive) return false;
     if (m_lastFree && now - *m_lastFree < rules.globalCooldown) return false;
     if (auto it = m_lastByUser.find(r.login); it != m_lastByUser.end() && now - it->second < rules.userCooldown)
         return false;
@@ -63,7 +68,7 @@ bool EffectEngine::submit(EffectRequest const& r, EffectRules const& rules, doub
 
 std::optional<EffectRequest> EffectEngine::tick(double dt, EffectRules const& rules) {
     for (auto& t : m_remaining) t = t > dt ? t - dt : 0;
-    if (m_paused) return std::nullopt;
+    if (m_paused || activeCount() >= rules.maxActive) return std::nullopt;
     for (auto it = m_pending.begin(); it != m_pending.end(); ++it) {
         if (active(it->effect)) continue;
         auto r = *it;
