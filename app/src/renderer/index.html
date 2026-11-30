@@ -41,6 +41,7 @@
       <p id="user-code" class="code"></p>
       <div class="row">
         <button data-run="openActivation">Abrir la página</button>
+        <button data-run="copyUserCode" class="secondary">Copiar</button>
         <button data-run="cancelLogin" class="secondary">Cancelar</button>
       </div>
     </div>
@@ -86,7 +87,10 @@
   </section>
 
   <section>
-    <h2>Actividad</h2>
+    <div class="row spread heading">
+      <h2>Actividad</h2>
+      <button data-run="copyLog" class="secondary small">Copiar registro</button>
+    </div>
     <pre id="log"></pre>
   </section>
 

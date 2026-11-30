@@ -8,6 +8,8 @@ p { margin: 6px 0; }
 section { margin-top: 14px; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
 .row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
 .spread { justify-content: space-between; }
+.heading { margin: 0 0 8px; }
+.heading h2 { margin: 0; }
 input:not([type=checkbox]), select { padding: 8px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
 #client-id { flex: 1; min-width: 0; }
 #port { width: 100px; }

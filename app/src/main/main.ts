@@ -81,6 +81,8 @@ async function handle(c: Controller, name: string, value: unknown): Promise<void
     case "regenerateToken": return c.regenerateToken();
     case "setPort": return c.setPort(Number(value));
     case "copyToken": return clipboard.writeText(c.getState().pairingToken);
+    case "copyLog": return clipboard.writeText(c.getState().log.join("\n"));
+    case "copyUserCode": return clipboard.writeText(c.getState().loggingIn?.userCode ?? "");
     case "openActivation": {
       const uri = c.getState().loggingIn?.verificationUri;
       if (uri && isTwitchUrl(uri)) await shell.openExternal(uri);
