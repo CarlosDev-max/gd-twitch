@@ -26,6 +26,7 @@ namespace gdt {
         double duration = 8, globalCooldown = 15, userCooldown = 60;
         size_t maxActive = 3;
         std::array<bool, kEffectCount> allowed{true, true, true, true, true, true, true};
+        unsigned seed = 0;  // número al azar para "!fx azar"
     };
 
     struct EffectRequest {
@@ -33,6 +34,10 @@ namespace gdt {
         std::string login, displayName;
         bool paid = false;  // bits o puntos del canal
     };
+
+    bool isRandomWord(std::string_view word);  // "azar" o "random"
+    // Uno de los efectos permitidos según `seed`; nullopt si no hay ninguno
+    std::optional<Effect> pickAllowed(EffectRules const& rules, unsigned seed);
 
     // Decide qué pide un mensaje. nullopt si no es un pedido de efecto válido.
     std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRules const& rules);

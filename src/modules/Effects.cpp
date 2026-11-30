@@ -16,6 +16,7 @@ static double nowSeconds() {
 EffectRules Effects::rules() {
     EffectRules r;
     r.chatCommands = settingBool("effects-chat-commands");
+    r.seed = random::generate(0u, 1000000u);
     r.subsOnly = settingBool("effects-subs-only");
     r.minBits = settingInt("effects-min-bits");
     r.rewardId = settingString("effects-reward-id");
@@ -68,6 +69,11 @@ void Effects::submit(EffectRequest const& request, EffectRules const& current) {
     auto layer = PlayLayer::get();
     bool canApply = layer && !m_levelDone && (!settingBool("effects-practice-only") || layer->m_isPracticeMode);
     if (m_engine.submit(request, current, nowSeconds(), canApply)) this->announce(request);
+}
+
+std::optional<Effect> Effects::randomAllowed() {
+    auto current = rules();
+    return pickAllowed(current, current.seed);
 }
 
 bool Effects::redeem(EffectRequest const& request) {

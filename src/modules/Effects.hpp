@@ -32,6 +32,8 @@ namespace gdt {
 
         // Canje de puntos que llega por la app. Devuelve false si no se pudo aceptar.
         bool redeem(EffectRequest const& request);
+        // Un efecto al azar entre los permitidos
+        std::optional<Effect> randomAllowed();
         // Por qué no se puede probar un efecto ahora; nullptr si se puede
         char const* testBlocker() const;
         // Activa el efecto sin pasar por el chat. Avisa el resultado y devuelve si quedó activado.

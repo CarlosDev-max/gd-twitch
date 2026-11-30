@@ -114,8 +114,10 @@ void App::handleRedeem(bridge::Redeem const& redeem) {
     auto wanted = redeem.action.substr(7);
     std::optional<Effect> effect = parseEffect(wanted);
     if (wanted == "viewer") {  // el espectador escribe cuál quiere
-        for (auto& word : text::words(redeem.input))
-            if ((effect = parseEffect(word))) break;
+        for (auto& word : text::words(redeem.input)) {
+            effect = isRandomWord(word) ? effects.randomAllowed() : parseEffect(word);
+            if (effect) break;
+        }
     }
     if (!effect || !effects.redeem({*effect, redeem.login, name, true})) fail("ese efecto no esta disponible");
 }

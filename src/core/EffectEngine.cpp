@@ -22,6 +22,20 @@ std::optional<Effect> parseEffect(std::string_view word) {
     return std::nullopt;
 }
 
+bool isRandomWord(std::string_view word) {
+    auto w = text::lower(word);
+    return w == "azar" || w == "random";
+}
+
+std::optional<Effect> pickAllowed(EffectRules const& rules, unsigned seed) {
+    std::array<Effect, kEffectCount> options{};
+    size_t count = 0;
+    for (size_t i = 0; i < kEffectCount; ++i)
+        if (rules.allowed[i]) options[count++] = static_cast<Effect>(i);
+    if (!count) return std::nullopt;
+    return options[seed % count];
+}
+
 std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRules const& rules) {
     auto words = text::words(msg.text);
     if (words.empty()) return std::nullopt;
@@ -32,11 +46,13 @@ std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRul
     std::optional<Effect> effect;
     if (paid) {
         // "Cheer100 espejo" o el texto de un canje: vale el primer efecto que aparezca
-        for (auto& w : words)
-            if ((effect = parseEffect(w))) break;
+        for (auto& w : words) {
+            effect = isRandomWord(w) ? pickAllowed(rules, rules.seed) : parseEffect(w);
+            if (effect) break;
+        }
     } else if (rules.chatCommands && words.size() >= 2 && text::lower(words[0]) == "!fx"
                && (!rules.subsOnly || msg.subscriber || msg.vip || msg.canModerate())) {
-        effect = parseEffect(words[1]);
+        effect = isRandomWord(words[1]) ? pickAllowed(rules, rules.seed) : parseEffect(words[1]);
     }
     if (!effect || !rules.allowed[static_cast<size_t>(*effect)]) return std::nullopt;
     return EffectRequest{*effect, msg.login, msg.displayName, paid};
