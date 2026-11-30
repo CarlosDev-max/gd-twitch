@@ -30,6 +30,8 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
         }
     }
     if (settingBool("chat-hide-commands") && msg.text.starts_with('!') && msg.bits == 0) return;
+    if (settingBool("chat-subs-only") && msg.bits == 0
+        && !msg.subscriber && !msg.vip && !msg.canModerate()) return;
     auto& filters = App::get().filters();
     if (moderation::isListedUser(filters.hiddenUsers, msg.login)) return;
     if (moderation::containsBlocked(filters.words, msg.text)

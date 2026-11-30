@@ -508,6 +508,7 @@ protected:
             this->numberRow("chat-fade-seconds", "Borrar mensajes", 5, " s", "Nunca");
             this->toggleRow("chat-hide-in-level", "Ocultar mientras jugas");
             this->toggleRow("chat-hide-commands", "Ocultar comandos (!)");
+            this->toggleRow("chat-subs-only", "Mostrar solo a subs");
             this->numberRow("overlay-margin", "Margen de pantalla", 5);
             this->wideTextRow("chat-hidden-users", "Usuarios ocultos", "bots separados por coma", nullptr, 400);
         }

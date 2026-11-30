@@ -35,6 +35,7 @@
 		"chat-fade-seconds": { "type": "int", "name": "Borrar mensajes a los (seg)", "description": "Los mensajes se borran solos pasado ese tiempo. En Nunca se quedan.", "default": 25, "min": 0, "max": 600 },
 		"chat-hide-in-level": { "type": "bool", "name": "Ocultar mientras jugas", "description": "Esconde el chat mientras estas jugando un nivel.", "default": false },
 		"chat-hide-commands": { "type": "bool", "name": "Ocultar comandos (!)", "description": "No muestra los mensajes que empiezan con !.", "default": true },
+		"chat-subs-only": {"type": "bool", "name": "Mostrar solo a subs", "description": "En pantalla aparecen solo subs, VIPs, mods y vos. Los mensajes con bits se muestran igual. No afecta a los efectos ni a los pedidos.", "default": false},
 		"chat-trim-spam": {"type": "bool", "name": "Recortar letras repetidas", "description": "JAJAAAAAAAAAAAA se muestra con pocas letras para que no ocupe todo. Los numeros no se tocan.", "default": true},
 		"chat-calm-caps": {"type": "bool", "name": "Bajar los gritos", "description": "Pasa a minusculas los mensajes escritos casi todo en mayusculas.", "default": false},
 		"chat-group-repeats": {"type": "bool", "name": "Juntar mensajes iguales", "description": "Si varios escriben lo mismo seguido, se muestra una sola vez con x2, x3...", "default": true},
