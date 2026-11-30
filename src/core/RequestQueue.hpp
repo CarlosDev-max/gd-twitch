@@ -29,9 +29,10 @@ namespace gdt {
     struct RequestRules {
         size_t maxQueue = 50;
         size_t maxPerUser = 2;  // 0 = sin límite (canjes de puntos)
+        bool rejectPlayed = false;
     };
 
-    enum class AddResult { Added, Closed, Duplicate, QueueFull, UserLimit, Blocked };
+    enum class AddResult { Added, Closed, Duplicate, QueueFull, UserLimit, Blocked, Played };
 
     class RequestQueue {
     public:
@@ -44,6 +45,8 @@ namespace gdt {
         std::deque<LevelRequest> const& items() const { return m_items; }
         LevelRequest* find(int levelId);
 
+        // Niveles que el streamer ya abrió. No se guardan: valen mientras el juego sigue abierto
+        void markPlayed(int levelId) { m_played.insert(levelId); }
         // Los niveles bloqueados salen de la cola y no se pueden volver a pedir
         void block(int levelId);
         void unblock(int levelId) { m_blocked.erase(levelId); }
@@ -59,5 +62,6 @@ namespace gdt {
     private:
         std::deque<LevelRequest> m_items;
         std::set<int> m_blocked;
+        std::set<int> m_played;
     };
 }

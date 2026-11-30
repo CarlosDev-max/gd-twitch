@@ -209,6 +209,12 @@ static void testNewCore() {
     CHECK(filterReason(filtered, {true, true}) && filterReason(filtered, {false, false}));
     CHECK(!filterReason(filtered, {false, true}));
 
+    // niveles ya jugados
+    RequestQueue played;
+    played.markPlayed(128);
+    CHECK(played.add({128, "a", "A"}, {50, 2, true}) == AddResult::Played);
+    CHECK(played.add({128, "a", "A"}, {50, 2, false}) == AddResult::Added);
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

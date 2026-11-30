@@ -15,6 +15,7 @@ char const* filterReason(LevelRequest const& request, LevelFilter const& filter)
 AddResult RequestQueue::add(LevelRequest r, RequestRules const& rules) {
     if (!open) return AddResult::Closed;
     if (m_blocked.contains(r.levelId)) return AddResult::Blocked;
+    if (rules.rejectPlayed && m_played.contains(r.levelId)) return AddResult::Played;
     size_t mine = 0;
     for (auto& item : m_items) {
         if (item.levelId == r.levelId) return AddResult::Duplicate;

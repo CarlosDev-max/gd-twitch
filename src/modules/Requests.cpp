@@ -78,6 +78,7 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
     RequestRules rules{
         static_cast<size_t>(settingInt("requests-max-queue")),
         paid ? 0 : static_cast<size_t>(settingInt("requests-max-per-user")),
+        settingBool("requests-no-repeat"),
     };
     switch (m_queue.add(std::move(request), rules)) {
         case AddResult::Added: break;
@@ -86,6 +87,7 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
         case AddResult::QueueFull: answer("la cola esta llena"); return false;
         case AddResult::UserLimit: answer("ya tenes el maximo de pedidos en la cola"); return false;
         case AddResult::Blocked: answer("ese nivel esta bloqueado"); return false;
+        case AddResult::Played: answer("ese nivel ya se jugo"); return false;
     }
     this->save();
     answer(fmt::format("agregue el nivel {} (lugar {})", *levelId, m_queue.items().size()));
@@ -133,6 +135,7 @@ bool Requests::canPlay() {
 
 void Requests::play(int levelId) {
     if (!this->canPlay()) return;
+    m_queue.markPlayed(levelId);
     this->remove(levelId);
     auto search = GJSearchObject::create(SearchType::Search, std::to_string(levelId));
     CCDirector::get()->replaceScene(CCTransitionFade::create(.5f, LevelBrowserLayer::scene(search)));
