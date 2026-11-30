@@ -45,12 +45,12 @@ void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)>& changed
                 item->name = data->name;
                 item->creator = data->creator;
                 item->difficulty = levelSummary(*data);
-                bool demon = data->demon, extreme = data->extreme;
+                bool demon = data->demon, extreme = data->extreme, platformer = data->platformer;
                 changed(levelId);
                 if (demon && settingBool("requests-fetch-tiers")) {
                     // hasta que llegue el tier no se pide otro nivel (cancelaría esta consulta)
                     m_busy = true;
-                    this->fetchRank(levelId, extreme, queue, changed);
+                    this->fetchRank(levelId, extreme, platformer, queue, changed);
                 }
             } else if (response.ok() && body == "-1") {
                 item->info = InfoState::Missing;
@@ -62,14 +62,15 @@ void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)>& changed
         });
 }
 
-void LevelFetcher::fetchRank(int levelId, bool extreme, RequestQueue& queue,
+void LevelFetcher::fetchRank(int levelId, bool extreme, bool platformer, RequestQueue& queue,
                              geode::Function<void(int)>& changed) {
+    // AREDL tiene una lista aparte para los niveles de plataforma
     auto url = extreme
-        ? fmt::format("https://api.aredl.net/v2/api/aredl/levels/{}", levelId)
+        ? fmt::format("https://api.aredl.net/v2/api/{}/levels/{}", platformer ? "arepl" : "aredl", levelId)
         : fmt::format("https://gdladder.com/api/levels/{}", levelId);
     auto request = web::WebRequest();
     request.timeout(asp::Duration::fromSecs(10));
-    m_rank.spawn(request.get(url), [this, levelId, extreme, &queue, &changed](web::WebResponse response) {
+    m_rank.spawn(request.get(url), [this, levelId, extreme, platformer, &queue, &changed](web::WebResponse response) {
         m_busy = false;
         auto item = queue.find(levelId);
         if (!item || !response.ok()) return;  // el tier es un extra: si falla, se omite
@@ -84,6 +85,7 @@ void LevelFetcher::fetchRank(int levelId, bool extreme, RequestQueue& queue,
             if (auto e = value["edel_enjoyment"].asDouble(); e.isOk()) enjoyment = e.unwrap();
             bool pending = value["is_edel_pending"].asBool().unwrapOr(false);
             auto rank = extremeRank(position, enjoyment, pending);
+            if (platformer && rank.starts_with("AREDL")) rank.replace(0, 5, "AREPL");
             if (rank.empty()) return;
             item->rank = rank;
         } else {

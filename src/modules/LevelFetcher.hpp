@@ -17,7 +17,7 @@ namespace gdt {
         void tick(RequestQueue& queue, geode::Function<void(int levelId)>& changed);
         void cancel();
     private:
-        void fetchRank(int levelId, bool extreme, RequestQueue& queue,
+        void fetchRank(int levelId, bool extreme, bool platformer, RequestQueue& queue,
                        geode::Function<void(int)>& changed);
         geode::async::TaskHolder<geode::utils::web::WebResponse> m_search;
         geode::async::TaskHolder<geode::utils::web::WebResponse> m_rank;
