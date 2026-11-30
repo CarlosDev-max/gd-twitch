@@ -19,6 +19,16 @@ static ccColor3B parseColor(std::string const& hex) {
 }
 
 void ChatOverlay::onChat(ChatMessage const& msg) {
+    // comandos de moderación del chat en pantalla (no borran nada en Twitch)
+    if (msg.canModerate() && msg.text.starts_with('!')) {
+        auto command = text::lower(msg.text.substr(0, msg.text.find(' ')));
+        if (command == "!chatclear") return this->onClearAll();
+        if (command == "!chatoff" || command == "!chaton") {
+            m_muted = command == "!chatoff";
+            m_dirty = true;
+            return;
+        }
+    }
     if (settingBool("chat-hide-commands") && msg.text.starts_with('!') && msg.bits == 0) return;
     auto& filters = App::get().filters();
     if (moderation::isListedUser(filters.hiddenUsers, msg.login)) return;
@@ -82,6 +92,7 @@ void ChatOverlay::onDisable() {
     m_lines.clear();
     m_panel.destroy();
     m_moving = false;
+    m_muted = false;
 }
 
 void ChatOverlay::setMoving(bool moving) {
@@ -110,7 +121,7 @@ void ChatOverlay::onTick() {
             m_dirty = true;
         }
     }
-    bool hidden = !m_moving && settingBool("chat-hide-in-level") && PlayLayer::get();
+    bool hidden = !m_moving && (m_muted || (settingBool("chat-hide-in-level") && PlayLayer::get()));
     if (hidden != m_hidden) {
         m_hidden = hidden;
         m_dirty = true;

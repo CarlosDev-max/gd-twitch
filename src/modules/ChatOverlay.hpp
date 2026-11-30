@@ -37,5 +37,6 @@ namespace gdt {
         bool m_dirty = false;
         bool m_hidden = false;
         bool m_moving = false;
+        bool m_muted = false;  // escondido por un mod con !chatoff
     };
 }
