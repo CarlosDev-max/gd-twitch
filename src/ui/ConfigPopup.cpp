@@ -601,6 +601,8 @@ protected:
             this->toggleRow("requests-fetch-info", "Nombre, creador y dificultad");
             this->toggleRow("requests-fetch-tiers", "Tiers, AREDL y EDEL");
             this->toggleRow("requests-reject-missing", "Sacar los que no existen");
+            this->toggleRow("requests-only-rated", "Solo con rate");
+            this->toggleRow("requests-allow-platformer", "Aceptar plataforma");
         }
         this->footer({
             {"Pedido de prueba", [] {

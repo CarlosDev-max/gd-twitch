@@ -15,7 +15,16 @@ namespace gdt {
         InfoState info = InfoState::Pending;
         std::string name, creator, difficulty;
         std::string rank;  // tier de GDDL o puesto en AREDL
+        bool unrated = false, platformer = false;  // para los filtros; no se guardan
     };
+
+    // Qué niveles acepta el streamer una vez que se conocen sus datos
+    struct LevelFilter {
+        bool onlyRated = false;
+        bool allowPlatformer = true;
+    };
+    // Motivo por el que el nivel no pasa el filtro, o nullptr si pasa
+    char const* filterReason(LevelRequest const& request, LevelFilter const& filter);
 
     struct RequestRules {
         size_t maxQueue = 50;

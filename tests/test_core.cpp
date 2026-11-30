@@ -201,6 +201,14 @@ static void testNewCore() {
     summary.rating = "Epic";
     CHECK(levelSummary(summary) == "Hard Demon 10* - XL - Epic");
 
+    // filtros por datos del nivel
+    LevelRequest filtered{128, "a", "A"};
+    filtered.unrated = filtered.platformer = true;
+    CHECK(!filterReason(filtered, {true, false}));  // sin datos todavía no se decide
+    filtered.info = InfoState::Ready;
+    CHECK(filterReason(filtered, {true, true}) && filterReason(filtered, {false, false}));
+    CHECK(!filterReason(filtered, {false, true}));
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

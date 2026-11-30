@@ -53,6 +53,12 @@ void Requests::infoChanged(int levelId) {
     if (item && item->info == InfoState::Missing && settingBool("requests-reject-missing")) {
         App::get().reply(fmt::format("@{} el nivel {} no existe, lo saque de la cola", item->login, levelId), "");
         m_queue.take(levelId);
+    } else if (item) {
+        LevelFilter filter{settingBool("requests-only-rated"), settingBool("requests-allow-platformer")};
+        if (auto why = filterReason(*item, filter)) {
+            App::get().reply(fmt::format("@{} saque el nivel {}: {}", item->login, levelId, why), "");
+            m_queue.take(levelId);
+        }
     }
     this->save();
 }

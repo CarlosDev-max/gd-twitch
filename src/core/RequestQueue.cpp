@@ -5,6 +5,13 @@
 
 namespace gdt {
 
+char const* filterReason(LevelRequest const& request, LevelFilter const& filter) {
+    if (request.info != InfoState::Ready) return nullptr;
+    if (filter.onlyRated && request.unrated) return "no tiene rate";
+    if (!filter.allowPlatformer && request.platformer) return "es de plataforma";
+    return nullptr;
+}
+
 AddResult RequestQueue::add(LevelRequest r, RequestRules const& rules) {
     if (!open) return AddResult::Closed;
     if (m_blocked.contains(r.levelId)) return AddResult::Blocked;

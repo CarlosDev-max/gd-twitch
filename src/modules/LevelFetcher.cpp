@@ -45,6 +45,8 @@ void LevelFetcher::tick(RequestQueue& queue, geode::Function<void(int)>& changed
                 item->name = data->name;
                 item->creator = data->creator;
                 item->difficulty = levelSummary(*data);
+                item->unrated = data->stars <= 0;
+                item->platformer = data->platformer;
                 bool demon = data->demon, extreme = data->extreme, platformer = data->platformer;
                 changed(levelId);
                 if (demon && settingBool("requests-fetch-tiers")) {
