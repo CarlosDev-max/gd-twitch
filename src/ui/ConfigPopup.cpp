@@ -517,6 +517,7 @@ protected:
             case 0: return this->testPage();
             case 1: {
                 this->toggleRow("effects-chat-commands", "Gratis con !fx");
+                this->toggleRow("effects-subs-only", "!fx solo para subs");
                 float y = this->nextRow();
                 this->rowName("Bits minimos", y, "effects-min-bits");
                 auto bits = this->input({kRight - 48.f, y}, 78.f, "0", "", 6);

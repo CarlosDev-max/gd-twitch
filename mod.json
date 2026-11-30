@@ -43,6 +43,7 @@
 
 		"effects-title": { "type": "title", "name": "Efectos del chat" },
 		"effects-chat-commands": { "type": "bool", "name": "Gratis con !fx", "description": "Cualquiera puede escribir !fx y el nombre de un efecto.", "default": true },
+		"effects-subs-only": {"type": "bool", "name": "!fx solo para subs", "description": "Los efectos gratis quedan para subs, VIPs y mods. Los pagos no cambian.", "default": false},
 		"effects-min-bits": { "type": "int", "name": "Bits minimos", "description": "Un cheer con al menos esta cantidad y el nombre del efecto lo activa. 0 = desactivado.", "default": 0, "min": 0, "max": 100000 },
 		"effects-reward-id": { "type": "string", "name": "ID del canje de puntos", "description": "La recompensa de puntos tiene que pedir texto. Canjeala una vez y usa el boton Usar ultimo canje.", "default": "" },
 		"effects-duration": { "type": "int", "name": "Duracion (seg)", "description": "Cuantos segundos dura cada efecto.", "default": 8, "min": 1, "max": 60 },

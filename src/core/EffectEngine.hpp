@@ -20,6 +20,7 @@ namespace gdt {
 
     struct EffectRules {
         bool chatCommands = true;
+        bool subsOnly = false;  // los gratis solo para subs, VIPs y mods
         int minBits = 0;  // 0 = bits desactivados
         std::string rewardId;
         double duration = 8, globalCooldown = 15, userCooldown = 60;

@@ -16,6 +16,7 @@ static double nowSeconds() {
 EffectRules Effects::rules() {
     EffectRules r;
     r.chatCommands = settingBool("effects-chat-commands");
+    r.subsOnly = settingBool("effects-subs-only");
     r.minBits = settingInt("effects-min-bits");
     r.rewardId = settingString("effects-reward-id");
     r.duration = settingInt("effects-duration");

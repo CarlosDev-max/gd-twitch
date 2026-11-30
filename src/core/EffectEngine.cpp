@@ -33,7 +33,8 @@ std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRul
         // "Cheer100 espejo" o el texto de un canje: vale el primer efecto que aparezca
         for (auto& w : words)
             if ((effect = parseEffect(w))) break;
-    } else if (rules.chatCommands && words.size() >= 2 && text::lower(words[0]) == "!fx") {
+    } else if (rules.chatCommands && words.size() >= 2 && text::lower(words[0]) == "!fx"
+               && (!rules.subsOnly || msg.subscriber || msg.vip || msg.canModerate())) {
         effect = parseEffect(words[1]);
     }
     if (!effect || !rules.allowed[static_cast<size_t>(*effect)]) return std::nullopt;
