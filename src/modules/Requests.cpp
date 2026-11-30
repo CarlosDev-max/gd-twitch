@@ -53,15 +53,17 @@ void Requests::onTick() {
 
 void Requests::infoChanged(int levelId) {
     auto item = m_queue.find(levelId);
+    // a quien pagó con puntos hay que decirle cómo recuperarlos
+    auto refund = item && item->paid ? ". Pedile al streamer que te devuelva los puntos" : "";
     if (item && item->info == InfoState::Missing && settingBool("requests-reject-missing")) {
-        App::get().reply(fmt::format("@{} el nivel {} no existe, lo saque de la cola", item->login, levelId), "");
+        App::get().reply(fmt::format("@{} el nivel {} no existe, lo saque de la cola{}", item->login, levelId, refund), "");
         m_queue.take(levelId);
     } else if (item) {
         auto limit = settingString("requests-max-length");
         LevelFilter filter{settingBool("requests-only-rated"), settingBool("requests-allow-platformer"),
             limit == "medio" ? 2 : limit == "largo" ? 3 : 4};
         if (auto why = filterReason(*item, filter)) {
-            App::get().reply(fmt::format("@{} saque el nivel {}: {}", item->login, levelId, why), "");
+            App::get().reply(fmt::format("@{} saque el nivel {}: {}{}", item->login, levelId, why, refund), "");
             m_queue.take(levelId);
         }
     }
