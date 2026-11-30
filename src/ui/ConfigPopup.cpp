@@ -595,6 +595,7 @@ protected:
             this->toggleRow("requests-paid-first", "Canjes primero");
             this->toggleRow("requests-notify", "Avisar pedidos nuevos");
             this->toggleRow("requests-chat-info", "Comandos !cola y !pos");
+            this->toggleRow("requests-announce", "Avisar al abrir");
             this->liveNoteRow([] {
                 auto const& queue = App::get().requests.queue();
                 return fmt::format("En cola: {}  -  la cola esta {}", queue.items().size(),

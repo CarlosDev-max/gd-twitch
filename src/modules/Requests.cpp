@@ -158,6 +158,10 @@ bool Requests::canPlay() {
 
 void Requests::play(int levelId) {
     if (!this->canPlay()) return;
+    if (auto item = m_queue.find(levelId); item && settingBool("requests-announce")) {
+        auto name = item->name.empty() ? std::string() : " (" + item->name + ")";
+        App::get().reply(fmt::format("Ahora toca el nivel {}{}, pedido por @{}", levelId, name, item->login), "");
+    }
     m_queue.markPlayed(levelId);
     this->remove(levelId);
     auto search = GJSearchObject::create(SearchType::Search, std::to_string(levelId));
