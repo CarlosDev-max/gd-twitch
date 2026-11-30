@@ -15,6 +15,7 @@
 - Contador en pantalla con quién activó cada uno, y límite de efectos a la vez.
 - Efecto nuevo "mareo", `!fx azar`, `!fx lista`, `!fxstop`, `!fxstart` y `!fxclear`.
 - Opción para dejar `!fx` solo a subs.
+- Protección de runs: desde el porcentaje que elijas no entra ningún efecto.
 
 **Level requests**
 - Datos del nivel: nombre, creador, dificultad, estrellas, largo, rate, tier de GDDL, AREDL/AREPL y EDEL.

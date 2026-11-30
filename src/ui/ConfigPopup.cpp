@@ -55,7 +55,7 @@ std::vector<SectionInfo> const& sections() {
     static std::vector<SectionInfo> const list{
         {Section::Home, "Inicio", {}},
         {Section::Chat, "Chat", {"Aspecto", "Opciones", "Mensajes"}},
-        {Section::Effects, "Efectos", {"Probar", "Activar", "Tiempos", "Cuales"}},
+        {Section::Effects, "Efectos", {"Probar", "Activar", "Tiempos", "Cuales", "HUD"}},
         {Section::Requests, "Pedidos", {"Cola", "Avisos", "Datos"}},
         {Section::Moderation, "Moderacion", {}},
 #ifdef GEODE_IS_WINDOWS
@@ -563,8 +563,12 @@ protected:
                 this->numberRow("effects-global-cooldown", "Espera general", 5, " s", "Sin");
                 this->numberRow("effects-user-cooldown", "Espera por usuario", 15, " s", "Sin");
                 this->toggleRow("effects-practice-only", "Solo en practica");
+                this->numberRow("effects-protect-percent", "Proteger run desde", 5, "%", "No");
+                return this->footer({});
+            case 4:
                 this->toggleRow("effects-hud", "Contador en pantalla");
                 this->selectorRow("effects-hud-position", "Esquina del contador", kCorners);
+                this->noteRow("Muestra los efectos activos, su tiempo y quien los pidio");
                 return this->footer({});
             default: {
                 static constexpr char const* kNames[kEffectCount][2] = {

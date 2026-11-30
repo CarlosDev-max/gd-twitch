@@ -14,6 +14,13 @@ static double nowSeconds() {
     return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
+// true cuando la run va tan lejos que no hay que arriesgarla con un efecto
+static bool protectedRun(PlayLayer* layer) {
+    int limit = settingInt("effects-protect-percent");
+    if (limit <= 0 || layer->m_isPracticeMode || (layer->m_level && layer->m_level->isPlatformer())) return false;
+    return layer->getCurrentPercent() >= limit;
+}
+
 EffectRules Effects::rules() {
     EffectRules r;
     r.chatCommands = settingBool("effects-chat-commands");
@@ -54,6 +61,7 @@ char const* Effects::testBlocker() const {
     if (!layer) return "Entra a un nivel, pausa y toca el boton del mod";
     if (settingBool("effects-practice-only") && !layer->m_isPracticeMode)
         return "Estan solo para practica: activa el modo practica";
+    if (protectedRun(layer)) return "La run esta protegida: ya pasaste el limite";
     if (m_engine.paused()) return "Los efectos estan frenados";
     return nullptr;
 }
@@ -68,7 +76,8 @@ bool Effects::test(Effect effect) {
 
 void Effects::submit(EffectRequest const& request, EffectRules const& current) {
     auto layer = PlayLayer::get();
-    bool canApply = layer && !m_levelDone && (!settingBool("effects-practice-only") || layer->m_isPracticeMode);
+    bool canApply = layer && !m_levelDone && (!settingBool("effects-practice-only") || layer->m_isPracticeMode)
+        && !protectedRun(layer);
     if (m_engine.submit(request, current, nowSeconds(), canApply)) this->announce(request);
 }
 
@@ -191,7 +200,8 @@ void Effects::frame(PlayLayer* layer, EffectVisuals& v) {
     dt = std::min(dt, 0.1);
     m_levelDone = v.done;
 
-    if (!this->enabled() || v.done || (settingBool("effects-practice-only") && !layer->m_isPracticeMode)) {
+    if (!this->enabled() || v.done || (settingBool("effects-practice-only") && !layer->m_isPracticeMode)
+        || protectedRun(layer)) {
         m_engine.clearActive();
         this->restore(layer, v);
         return;

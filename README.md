@@ -68,7 +68,8 @@ Efectos: `voltear`/`flip`, `espejo`/`mirror`, `inclinar`/`tilt`, `zoom`, `temblo
 `oscuridad`/`dark`, `invisible`, `mareo`/`wave`. Son solo visuales: no tocan físicas, hitboxes ni
 velocidad. Igual, si estás grabando un récord para una lista, apagá el módulo. En Efectos → Tiempos
 elegís cuántos pueden estar activos a la vez (3 de fábrica); el contador muestra quién activó cada
-uno.
+uno. Con **Proteger run desde** (en el mismo lugar) no entra ningún efecto en modo normal a partir
+del porcentaje que elijas.
 
 **Bits:** poné el mínimo en Efectos → Activar; sirve un mensaje como `Cheer100 espejo`.
 **Puntos del canal sin la app:** la recompensa tiene que **pedir texto**. Canjeala una vez con

@@ -53,6 +53,7 @@
 		"effects-hud": { "type": "bool", "name": "Mostrar efectos activos", "description": "Muestra que efectos estan activos y cuanto les queda.", "default": true },
 		"effects-hud-position": { "type": "string", "name": "Esquina del contador", "description": "En que esquina aparece el contador de efectos.", "default": "abajo-derecha", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha"] },
 		"effects-practice-only": { "type": "bool", "name": "Solo en modo practica", "description": "Los efectos solo funcionan en modo practica.", "default": false },
+		"effects-protect-percent": {"type": "int", "name": "Proteger la run desde", "description": "En modo normal, cuando pasas este porcentaje no entra ningun efecto, para no arruinarte la run. Los pagados quedan en espera. 0 = sin proteccion. No aplica en plataforma.", "default": 0, "min": 0, "max": 99},
 		"effect-flip": { "type": "bool", "name": "Permitir: flip / voltear", "description": "Da vuelta la pantalla 180 grados.", "default": true },
 		"effect-mirror": { "type": "bool", "name": "Permitir: mirror / espejo", "description": "Refleja la pantalla como un espejo.", "default": true },
 		"effect-tilt": { "type": "bool", "name": "Permitir: tilt / inclinar", "description": "Inclina un poco la pantalla.", "default": true },
