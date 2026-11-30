@@ -260,6 +260,10 @@ static void testNewCore() {
     auto first = toChatMessage(*parseIrc("@first-msg=1 :nuevo!nuevo@x PRIVMSG #canal :hola"));
     CHECK(first && first->firstMessage);
 
+    auto wild = moderation::parseList("spam*, ano ,*");
+    CHECK(wild.size() == 2 && moderation::containsBlocked(wild, "que spammer"));
+    CHECK(!moderation::containsBlocked(wild, "antispam") && !moderation::containsBlocked(wild, "mano"));
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

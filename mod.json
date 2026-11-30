@@ -76,7 +76,7 @@
 
 		"moderation-title": { "type": "title", "name": "Moderacion" },
 		"blocked-users": { "type": "string", "name": "Usuarios bloqueados", "description": "Separados por coma. No aparecen en el chat ni pueden pedir niveles o efectos.", "default": "" },
-		"blocked-words": { "type": "string", "name": "Palabras bloqueadas", "description": "Palabras o frases separadas por coma. Esos mensajes no se muestran.", "default": "" },
+		"blocked-words": { "type": "string", "name": "Palabras bloqueadas", "description": "Con * al final tapa tambien lo que empiece asi (spam* tapa spammer). Palabras o frases separadas por coma. Esos mensajes no se muestran.", "default": "" },
 		"hide-links": { "type": "bool", "name": "Ocultar mensajes con links", "description": "No aplica a vos ni a tus mods.", "default": true },
 
 		"app-title": { "type": "title", "name": "App opcional (PC)" },

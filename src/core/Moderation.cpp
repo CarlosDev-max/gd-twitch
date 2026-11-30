@@ -21,7 +21,11 @@ std::vector<std::string> parseList(std::string_view list) {
     std::vector<std::string> out;
     while (!list.empty()) {
         auto comma = list.find(',');
-        if (auto item = simplify(list.substr(0, comma)); !item.empty()) out.push_back(item);
+        auto raw = list.substr(0, comma);
+        while (!raw.empty() && std::isspace(static_cast<unsigned char>(raw.back()))) raw.remove_suffix(1);
+        // simplify() borra los signos, así que el asterisco se mira antes
+        bool prefix = raw.ends_with('*');
+        if (auto item = simplify(raw); !item.empty()) out.push_back(prefix ? item + '*' : item);
         list = comma == std::string_view::npos ? std::string_view{} : list.substr(comma + 1);
     }
     return out;
@@ -35,8 +39,10 @@ bool isListedUser(std::vector<std::string> const& users, std::string_view login)
 bool containsBlocked(std::vector<std::string> const& blocked, std::string_view message) {
     if (blocked.empty()) return false;
     auto haystack = " " + simplify(message) + " ";
-    return std::any_of(blocked.begin(), blocked.end(), [&](auto& word) {
-        return haystack.find(" " + word + " ") != std::string::npos;
+    return std::any_of(blocked.begin(), blocked.end(), [&](std::string const& word) {
+        // con '*' no se exige que la palabra termine ahí
+        auto needle = word.ends_with('*') ? " " + word.substr(0, word.size() - 1) : " " + word + " ";
+        return haystack.find(needle) != std::string::npos;
     });
 }
 

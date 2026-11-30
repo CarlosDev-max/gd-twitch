@@ -632,7 +632,7 @@ protected:
     void moderationPage() {
         this->noteRow("Bloqueados: no aparecen ni pueden pedir niveles o efectos");
         this->wideTextRow("blocked-users", "Usuarios bloqueados", "separados por coma", nullptr, 400);
-        this->wideTextRow("blocked-words", "Palabras bloqueadas", "separadas por coma", nullptr, 400);
+        this->wideTextRow("blocked-words", "Palabras bloqueadas", "por coma; spam* tapa spammer", nullptr, 400);
         this->toggleRow("hide-links", "Ocultar links");
         this->noteRow("Palabras y links solo se ocultan del chat en pantalla");
         this->footer({});
