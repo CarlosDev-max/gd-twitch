@@ -81,11 +81,7 @@ function createWindow(boundsPath: string): void {
       sandbox: true,
     },
   });
-  if (process.argv.includes(MINIMIZED_ARG)) {
-    // minimizar una ventana que nunca se mostró la deja oculta, sin botón en la barra de tareas
-    window.showInactive();
-    window.minimize();
-  }
+  if (process.argv.includes(MINIMIZED_ARG)) window.minimize();
   window.on("close", () => {
     if (window) writeJsonFile(boundsPath, window.getNormalBounds());
   });
@@ -132,7 +128,6 @@ async function main(): Promise<void> {
   if (!app.requestSingleInstanceLock()) return app.quit();
   app.on("second-instance", () => {
     if (window?.isMinimized()) window.restore();
-    window?.show();
     window?.focus();
   });
   app.on("window-all-closed", () => app.quit());

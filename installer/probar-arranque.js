@@ -45,7 +45,10 @@ const windowState = (app) =>
     };
   });
 
-/** Le pregunta a Windows. Una ventana con botón en la barra de tareas está visible, aunque esté minimizada. */
+/**
+ * Le pregunta a Windows: una ventana con botón en la barra de tareas cuenta como visible aunque esté
+ * minimizada. isVisible() de Electron no sirve para esto: da false en cualquier ventana minimizada.
+ */
 function win32(handle) {
   const script = `
 Add-Type -Name User32 -Namespace Prueba -MemberDefinition @'
@@ -103,15 +106,6 @@ async function report(app, label) {
   await until(async () => !(await windowState(app)).minimized, "se puede restaurar");
   check(await box.isChecked(), "recuerda que la opción está activada");
 
-  // solo informativo: qué pasa si se minimiza una ventana que nunca se mostró
-  const hidden = await app.evaluate(async ({ BrowserWindow }) => {
-    const window = new BrowserWindow({ show: false });
-    window.minimize();
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    const handle = window.getNativeWindowHandle().readBigUInt64LE(0).toString();
-    return { handle, minimized: window.isMinimized(), electronVisible: window.isVisible() };
-  });
-  console.log(`--  sin mostrar y minimizada: electron(minimized=${hidden.minimized} visible=${hidden.electronVisible}) windows(${win32(hidden.handle)})`);
   await app.close();
 })().catch((error) => {
   console.error(error.message || error);
