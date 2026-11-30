@@ -8,6 +8,7 @@ concurrency:
   group: compilar-${{ github.ref }}
   cancel-in-progress: true
 
+# los artefactos se borran a la semana: en un repo privado el espacio es poco y la app pesa bastante
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -48,6 +49,7 @@ jobs:
           combine: true
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: gd-twitch-${{ matrix.name }}
           path: ${{ steps.build.outputs.build-output }}
 
@@ -61,6 +63,7 @@ jobs:
         id: combine
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: gd-twitch-completo
           path: ${{ steps.combine.outputs.build-output }}
 
@@ -80,6 +83,7 @@ jobs:
         run: npm run dist
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: gd-twitch-app-windows
           path: app/release/win-unpacked
 
@@ -107,6 +111,7 @@ jobs:
             -DOUTFILE="$PWD/salida/GDTwitch-Instalador-$VERSION.exe" installer/gd-twitch.nsi
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: gd-twitch-instalador
           path: salida/*.exe
 
