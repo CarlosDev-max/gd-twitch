@@ -125,6 +125,12 @@ jobs:
         with:
           name: gd-twitch-instalador
           path: salida
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Instalar, abrir la app y desinstalar
         shell: pwsh
-        run: ./installer/probar-instalador.ps1 -Instalador (Get-ChildItem salida/*.exe).FullName
+        run: |
+          npm install --no-save --prefix "$env:RUNNER_TEMP\pw" playwright-core@1.63.0
+          $env:NODE_PATH = "$env:RUNNER_TEMP\pw\node_modules"
+          ./installer/probar-instalador.ps1 -Instalador (Get-ChildItem salida/*.exe).FullName

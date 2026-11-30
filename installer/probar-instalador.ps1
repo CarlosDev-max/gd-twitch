@@ -58,6 +58,12 @@ Comprobar ($codigo -ne 0) "con la app abierta avisa ($codigo)"
 Get-Process -Name GDTwitch -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Seconds 3
 
+# "Abrir al iniciar Windows", manejando la app instalada
+& node (Join-Path $PSScriptRoot 'probar-arranque.js') (Join-Path $destino 'app\GDTwitch.exe')
+Comprobar ($LASTEXITCODE -eq 0) 'funciona el arranque con Windows'
+Get-Process -Name GDTwitch -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Seconds 3
+
 # 5. Desinstalar (_?= hace que el desinstalador corra sin copiarse a otro lado, y se puede esperar)
 $codigo = Ejecutar (Join-Path $destino 'desinstalar.exe') "/S _?=$destino"
 Comprobar ($codigo -eq 0) "desinstala ($codigo)"
@@ -66,6 +72,8 @@ Comprobar (-not (Test-Path (Join-Path $destino 'app'))) 'borra la app'
 Comprobar (-not (Test-Path $accesoDirecto)) 'borra el acceso directo'
 Comprobar (Test-Path -LiteralPath (Join-Path $juego 'GeometryDash.exe')) 'no toca el juego'
 Comprobar (-not (Test-Path 'HKCU:\Software\GDTwitch')) 'limpia el registro'
+$arranque = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name GDTwitch -ErrorAction SilentlyContinue
+Comprobar ($null -eq $arranque) 'quita el arranque con Windows'
 
 # 6. Encuentra el juego en una segunda biblioteca de Steam, e instala solo el mod
 $steam = Join-Path $base 'Steam'
