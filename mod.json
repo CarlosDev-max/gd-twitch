@@ -24,7 +24,7 @@
 		"module-requests": { "type": "bool", "name": "Level requests", "description": "El chat pide niveles con !r ID y vos manejas la cola.", "default": true },
 
 		"chat-title": { "type": "title", "name": "Chat en pantalla" },
-		"chat-position": { "type": "string", "name": "Esquina", "description": "En que esquina aparece. A mano: donde lo hayas dejado con Mover chat.", "default": "arriba-izquierda", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha", "personalizada"] },
+		"chat-position": { "type": "string", "name": "Esquina", "description": "En que esquina aparece. A mano: donde lo hayas dejado con Mover chat.", "default": "arriba-izquierda", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha", "medio-izquierda", "medio-derecha", "personalizada"] },
 		"chat-max-lines": { "type": "int", "name": "Renglones visibles", "description": "Cuantos renglones de chat se ven a la vez.", "default": 9, "min": 1, "max": 20 },
 		"chat-lines-per-message": { "type": "int", "name": "Renglones por mensaje", "description": "Cuanto puede ocupar un solo mensaje antes de cortarse.", "default": 3, "min": 1, "max": 4 },
 		"chat-width": { "type": "int", "name": "Ancho", "description": "Que tan ancho es el recuadro del chat.", "default": 190, "min": 120, "max": 320 },

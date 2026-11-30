@@ -170,7 +170,7 @@ void ChatOverlay::rebuild() {
     auto win = CCDirector::get()->getWinSize();
     auto corner = settingString("chat-position");
     float fx = corner.ends_with("derecha") ? 1.f : 0.f;
-    float fy = corner.starts_with("arriba") ? 1.f : 0.f;
+    float fy = corner.starts_with("arriba") ? 1.f : corner.starts_with("medio") ? .5f : 0.f;
     if (corner == "personalizada") {
         fx = static_cast<float>(Mod::get()->getSavedValue<double>("chat-x", 0.0));
         fy = static_cast<float>(Mod::get()->getSavedValue<double>("chat-y", 0.5));

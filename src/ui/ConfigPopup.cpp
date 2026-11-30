@@ -460,6 +460,8 @@ protected:
     void chatPage() {
         if (s_page == 0) {
             auto positions = kCorners;
+            positions.push_back({"medio-izquierda", "Medio izq."});
+            positions.push_back({"medio-derecha", "Medio der."});
             positions.push_back({"personalizada", "A mano"});
             this->selectorRow("chat-position", "Posicion", positions);
             this->arrowRow("chat-scale", "Tamano",
