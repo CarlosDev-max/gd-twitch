@@ -10,6 +10,7 @@ namespace gdt {
         std::string name, creator;
         int attempts = 0, best = 0;  // best: porcentaje en modo normal
         bool platformer = false;
+        std::string requester;  // quién lo pidió, si salió de la cola
     };
 
     // Respuesta a !nivel y !intentos. `level` es nullptr si no se está jugando nada.

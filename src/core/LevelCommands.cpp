@@ -16,7 +16,9 @@ std::optional<std::string> levelCommandAnswer(std::string_view command, PlayingL
     if (wantsLevel) {
         if (own) return "es " + name;
         if (!level->creator.empty()) name += " de " + level->creator;
-        return "es " + name + " (ID " + std::to_string(level->id) + ")";
+        auto out = "es " + name + " (ID " + std::to_string(level->id) + ")";
+        if (!level->requester.empty()) out += ", lo pidio " + level->requester;
+        return out;
     }
     std::string out = "van " + std::to_string(level->attempts) + " intentos en " + name;
     if (!level->platformer && level->best > 0) out += ", el mejor llego a " + std::to_string(level->best) + "%";

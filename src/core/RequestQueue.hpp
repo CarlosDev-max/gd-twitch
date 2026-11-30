@@ -1,5 +1,6 @@
 #pragma once
 #include <deque>
+#include <map>
 #include <optional>
 #include <set>
 #include <string>
@@ -65,7 +66,12 @@ namespace gdt {
         std::optional<AddResult> swapLast(std::string_view login, int levelId, RequestRules const& rules);
 
         // Niveles que el streamer ya abrió. No se guardan: valen mientras el juego sigue abierto
-        void markPlayed(int levelId) { m_played.insert(levelId); }
+        void markPlayed(int levelId, std::string requester = "") { m_played[levelId] = std::move(requester); }
+        // Quién había pedido un nivel que ya se abrió; vacío si no vino de la cola
+        std::string requesterOf(int levelId) const {
+            auto it = m_played.find(levelId);
+            return it == m_played.end() ? std::string() : it->second;
+        }
         // Los niveles bloqueados salen de la cola y no se pueden volver a pedir
         void block(int levelId);
         void unblock(int levelId) { m_blocked.erase(levelId); }
@@ -83,6 +89,6 @@ namespace gdt {
     private:
         std::deque<LevelRequest> m_items;
         std::set<int> m_blocked;
-        std::set<int> m_played;
+        std::map<int, std::string> m_played;
     };
 }

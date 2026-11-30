@@ -329,6 +329,15 @@ static void testNewCore() {
     CHECK(text::calmCaps("GG EZ") == "GG EZ");
     CHECK(text::calmCaps("Hola Gente Linda de GD") == "Hola Gente Linda de GD");
 
+    // quién pidió el nivel que se está jugando
+    {
+        RequestQueue q;
+        q.markPlayed(128, "Fulano");
+        CHECK(q.requesterOf(128) == "Fulano" && q.requesterOf(129).empty());
+        PlayingLevel mine{128, "Stereo Madness", "RobTop", 1, 0, false, "Fulano"};
+        CHECK(levelCommandAnswer("!nivel", &mine) == "es Stereo Madness de RobTop (ID 128), lo pidio Fulano");
+    }
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

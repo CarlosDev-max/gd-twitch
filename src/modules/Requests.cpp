@@ -196,7 +196,8 @@ void Requests::play(int levelId) {
         auto name = item->name.empty() ? std::string() : " (" + item->name + ")";
         App::get().reply(fmt::format("Ahora toca el nivel {}{}, pedido por @{}", levelId, name, item->login), "");
     }
-    m_queue.markPlayed(levelId);
+    auto item = m_queue.find(levelId);
+    m_queue.markPlayed(levelId, item ? item->displayName : std::string());
     this->remove(levelId);
     auto search = GJSearchObject::create(SearchType::Search, std::to_string(levelId));
     CCDirector::get()->replaceScene(CCTransitionFade::create(.5f, LevelBrowserLayer::scene(search)));

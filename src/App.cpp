@@ -106,6 +106,7 @@ void App::levelCommand(ChatMessage const& msg) {
         playing.attempts = level->m_attempts.value();
         playing.best = level->m_normalPercent.value();
         playing.platformer = level->isPlatformer();
+        playing.requester = requests.queue().requesterOf(playing.id);
     }
     auto answer = levelCommandAnswer(words[0], level ? &playing : nullptr);
     if (!answer) return;

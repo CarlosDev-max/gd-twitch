@@ -25,6 +25,7 @@
 - Sonido opcional cuando llega un pedido.
 - `!reqtop` para que los mods suban un pedido al primer lugar.
 - `!cambiar` para corregir un pedido sin perder el lugar.
+- `!nivel` dice quién pidió el nivel que estás jugando.
 - Copiar y saltar desde la cola; `!cola`, `!pos`, `!nivel` e `!intentos` en el chat.
 
 **Moderación**
