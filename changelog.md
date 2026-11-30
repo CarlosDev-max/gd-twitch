@@ -27,6 +27,7 @@
 - `!reqtop` para que los mods suban un pedido al primer lugar.
 - `!cambiar` para corregir un pedido sin perder el lugar.
 - `!nivel` dice quién pidió el nivel que estás jugando.
+- Al completar un nivel pedido, se festeja en el chat.
 - `!gd` le explica al chat qué puede usar en ese momento.
 - Copiar y saltar desde la cola; `!cola`, `!pos`, `!nivel` e `!intentos` en el chat.
 

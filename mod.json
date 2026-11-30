@@ -75,7 +75,7 @@
 		"requests-notify": { "type": "bool", "name": "Avisar pedidos nuevos", "description": "Nunca avisa mientras estas en un nivel.", "default": true },
 		"requests-sound": {"type": "bool", "name": "Sonido en pedidos nuevos", "description": "Un sonido corto del juego junto con el aviso. Nunca suena mientras estas en un nivel.", "default": false},
 		"requests-chat-info": {"type": "bool", "name": "Comandos !cola y !pos", "description": "Responde en el chat que niveles siguen y en que lugar esta cada uno. Necesita la app.", "default": true},
-		"requests-announce": {"type": "bool", "name": "Avisar en el chat al abrir", "description": "Cuando abris un nivel de la cola, avisa en el chat cual es y quien lo pidio. Necesita la app.", "default": true},
+		"requests-announce": {"type": "bool", "name": "Contar en el chat", "description": "Con la app conectada, avisa en el chat que nivel abris, quien lo pidio y cuando lo completas en modo normal.", "default": true},
 		"requests-fetch-info": { "type": "bool", "name": "Traer datos del nivel", "description": "Nombre, creador y dificultad desde el servidor de GD.", "default": true },
 		"requests-fetch-tiers": { "type": "bool", "name": "Traer tier de los demons", "description": "Tier de GDDL. En los extremes, puesto en AREDL y enjoyment de EDEL.", "default": true },
 		"requests-reject-missing": { "type": "bool", "name": "Sacar niveles que no existen", "description": "Si el servidor de GD dice que el nivel no existe, se saca de la cola.", "default": false },

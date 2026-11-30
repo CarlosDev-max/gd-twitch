@@ -2,6 +2,7 @@
 #include "Module.hpp"
 #include "LevelFetcher.hpp"
 #include "../core/RequestQueue.hpp"
+#include <set>
 
 namespace gdt {
     class Requests final : public Module {
@@ -30,6 +31,8 @@ namespace gdt {
         // Saca el nivel de la cola y abre la búsqueda del juego con su ID
         void play(int levelId);
         void playRandom();
+        // Se llama al ganar un nivel en modo normal; si salió de la cola, lo festeja en el chat
+        void completed(int levelId, std::string const& levelName);
     private:
         void save();
         void swap(ChatMessage const& msg, std::string const& input);
@@ -38,6 +41,7 @@ namespace gdt {
         bool infoCooldownOver();
         std::chrono::steady_clock::time_point m_lastInfo{};
         RequestQueue m_queue;
+        std::set<int> m_celebrated;
         LevelFetcher m_fetcher;
         geode::Function<void(int)> m_onInfo;
         unsigned m_revision = 0;

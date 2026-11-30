@@ -203,6 +203,15 @@ void Requests::play(int levelId) {
     CCDirector::get()->replaceScene(CCTransitionFade::create(.5f, LevelBrowserLayer::scene(search)));
 }
 
+void Requests::completed(int levelId, std::string const& levelName) {
+    auto requester = m_queue.requesterOf(levelId);
+    if (!this->enabled() || requester.empty() || !settingBool("requests-announce")) return;
+    // una sola vez, aunque se vuelva a ganar
+    if (!m_celebrated.insert(levelId).second) return;
+    auto name = levelName.empty() ? std::to_string(levelId) : levelName;
+    App::get().reply(fmt::format("GG! Nivel completado: {}, pedido por {}", name, requester), "");
+}
+
 void Requests::playRandom() {
     auto const& items = m_queue.items();
     if (items.empty()) return;

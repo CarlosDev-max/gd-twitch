@@ -633,7 +633,7 @@ protected:
             this->toggleRow("requests-notify", "Avisar en el juego");
             this->toggleRow("requests-sound", "Sonido al llegar uno");
             this->toggleRow("requests-chat-info", "Comandos !cola y !pos");
-            this->toggleRow("requests-announce", "Avisar al abrir un nivel");
+            this->toggleRow("requests-announce", "Contar en el chat");
             this->noteRow("Los avisos en el chat necesitan la app (solo Windows)");
         } else {
             this->toggleRow("requests-fetch-info", "Nombre, creador y dificultad");

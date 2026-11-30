@@ -298,6 +298,11 @@ class $modify(GDTwitchPlayLayer, PlayLayer) {
         // se restaura antes para que la pantalla de victoria no salga torcida
         m_fields->visuals.done = true;
         gdt::App::get().effects.finish(this, m_fields->visuals);
+        // ni práctica ni prueba desde una posición inicial cuentan como completado
+        if (m_level && !m_isPracticeMode && !m_isTestMode) {
+            gdt::App::get().requests.completed(m_level->m_levelID.value(),
+                gdt::text::toAscii(std::string(m_level->m_levelName)));
+        }
         PlayLayer::levelComplete();
     }
 
