@@ -39,6 +39,9 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
     else if (msg.vip) line.badge = "[VIP]", line.badgeColor = {255, 110, 200};
     else if (msg.subscriber) line.badge = "[SUB]", line.badgeColor = {180, 140, 255};
 
+    if (settingBool("chat-highlight-mentions") && text::mentions(msg.text, App::get().channel()))
+        line.highlight = {134, 76, 232, 120};
+
     if (settingBool("chat-group-repeats") && !m_lines.empty()) {
         auto& last = m_lines.back();
         if (line.at - last.at < std::chrono::seconds(30) && text::lower(last.text) == text::lower(line.text)) {
@@ -168,6 +171,11 @@ void ChatOverlay::rebuild() {
                     part->setPositionY(y);
                     content->addChild(part);
                 }
+        }
+        if (message.highlight.a) {
+            auto mark = CCLayerColor::create(message.highlight, width - 2.f, kLine * lines.size());
+            mark->setPosition({1.f, kPad + kLine * rows});
+            content->addChild(mark, -1);
         }
         rows += lines.size();
     }

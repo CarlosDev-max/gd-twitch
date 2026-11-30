@@ -33,6 +33,8 @@ namespace gdt {
         // Mensaje falso para el panel de pruebas
         void simulate(ChatMessage const& msg) { this->dispatchChat(msg); }
         Filters const& filters() const { return m_filters; }
+        // Canal al que está conectado; vacío si no hay conexión
+        std::string const& channel() const { return m_channel; }
 
         ChatOverlay chat;
         Effects effects;

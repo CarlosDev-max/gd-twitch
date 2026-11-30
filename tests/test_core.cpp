@@ -252,6 +252,10 @@ static void testNewCore() {
     CHECK(text::squeeze("siiiiiiIIIii!!!!!!!!", 4) == "siiii!!!!");
     CHECK(text::squeeze("1000000000", 4) == "1000000000" && text::squeeze("", 4).empty());
 
+    CHECK(text::mentions("hola @CarlosDev!", "carlosdev") && text::mentions("@carlosdev", "CarlosDev"));
+    CHECK(!text::mentions("@carlosdev_2 hola", "carlosdev") && !text::mentions("carlosdev", "carlosdev"));
+    CHECK(!text::mentions("@alguien", ""));
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

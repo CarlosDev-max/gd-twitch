@@ -26,6 +26,7 @@ namespace gdt {
             cocos2d::ccColor3B color, badgeColor;
             std::chrono::steady_clock::time_point at;
             int repeats = 1;  // cuántas veces seguidas se escribió lo mismo
+            cocos2d::ccColor4B highlight{0, 0, 0, 0};  // fondo propio; transparente si no se resalta
         };
         void rebuild();
         std::deque<Line> m_lines;

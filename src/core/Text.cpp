@@ -83,6 +83,19 @@ std::string squeeze(std::string_view s, size_t maxRun) {
     return out;
 }
 
+bool mentions(std::string_view message, std::string_view name) {
+    if (name.empty()) return false;
+    auto haystack = lower(message);
+    auto needle = "@" + lower(name);
+    for (size_t at = haystack.find(needle); at != std::string::npos; at = haystack.find(needle, at + 1)) {
+        size_t end = at + needle.size();
+        if (end >= haystack.size()) return true;
+        auto next = static_cast<unsigned char>(haystack[end]);
+        if (!std::isalnum(next) && next != '_') return true;
+    }
+    return false;
+}
+
 std::string normalizeChannel(std::string_view input) {
     auto w = words(input);
     if (w.size() != 1) return "";
