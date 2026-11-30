@@ -285,6 +285,9 @@ static void testNewCore() {
 
     CHECK(parseEffect("mareo") == Effect::Wave && parseEffect("!wave") == Effect::Wave);
 
+    CHECK(RequestQueue::findLevelId("#128") == 128 && RequestQueue::findLevelId("juga el 128, porfa") == 128);
+    CHECK(!RequestQueue::findLevelId("128 o 129") && !RequestQueue::findLevelId("hola") && !RequestQueue::findLevelId(""));
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

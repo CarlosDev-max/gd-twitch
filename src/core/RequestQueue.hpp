@@ -71,6 +71,8 @@ namespace gdt {
         void deserializeBlocked(std::string_view data);
         // IDs de nivel: solo dígitos, entre 3 y 10, y que entren en un int
         static std::optional<int> parseLevelId(std::string_view s);
+        // Busca el ID en lo que escribió el espectador: acepta "#128", "128," o "juga el 128 porfa"
+        static std::optional<int> findLevelId(std::string_view message);
     private:
         std::deque<LevelRequest> m_items;
         std::set<int> m_blocked;

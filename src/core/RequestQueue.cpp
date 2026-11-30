@@ -1,4 +1,5 @@
 #include "RequestQueue.hpp"
+#include "Text.hpp"
 #include <algorithm>
 #include <charconv>
 #include <vector>
@@ -59,6 +60,21 @@ std::optional<int> RequestQueue::parseLevelId(std::string_view s) {
     auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);
     if (ec != std::errc{} || ptr != s.data() + s.size() || value <= 0) return std::nullopt;
     return value;
+}
+
+std::optional<int> RequestQueue::findLevelId(std::string_view message) {
+    std::optional<int> found;
+    for (auto const& raw : text::words(message)) {
+        std::string_view word = raw;
+        if (word.starts_with('#')) word.remove_prefix(1);
+        while (!word.empty() && (word.back() == ',' || word.back() == '.' || word.back() == '!'))
+            word.remove_suffix(1);
+        auto id = parseLevelId(word);
+        if (!id) continue;
+        if (found) return std::nullopt;  // con dos números no se sabe cuál es
+        found = id;
+    }
+    return found;
 }
 
 LevelRequest* RequestQueue::find(int levelId) {

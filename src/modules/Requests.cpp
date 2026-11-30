@@ -71,8 +71,7 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
     auto answer = [&](std::string const& message) {
         App::get().reply("@" + login + " " + message, replyTo);
     };
-    auto words = text::words(input);
-    auto levelId = words.empty() ? std::nullopt : RequestQueue::parseLevelId(words[0]);
+    auto levelId = RequestQueue::findLevelId(input);
     if (!levelId) {
         answer("manda solo el ID del nivel, por ejemplo: !req 128");
         return false;
@@ -146,7 +145,9 @@ void Requests::onChat(ChatMessage const& msg) {
 
     auto name = text::toAscii(msg.displayName);
     if (name.empty()) name = msg.login;
-    this->submit(msg.login, name, words[1], msg.id, false);
+    // todo lo que sigue al comando, por si el ID no es la primera palabra
+    auto arguments = msg.text.substr(msg.text.find(words[0]) + words[0].size());
+    this->submit(msg.login, name, arguments, msg.id, false);
 }
 
 bool Requests::canPlay() {
