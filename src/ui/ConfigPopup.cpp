@@ -56,7 +56,7 @@ std::vector<SectionInfo> const& sections() {
         {Section::Home, "Inicio", {}},
         {Section::Chat, "Chat", {"Aspecto", "Opciones"}},
         {Section::Effects, "Efectos", {"Probar", "Activar", "Tiempos", "Cuales"}},
-        {Section::Requests, "Pedidos", {"Cola", "Datos"}},
+        {Section::Requests, "Pedidos", {"Cola", "Avisos", "Datos"}},
         {Section::Moderation, "Moderacion", {}},
 #ifdef GEODE_IS_WINDOWS
         {Section::App, "App", {}},
@@ -593,14 +593,16 @@ protected:
             this->toggleRow("requests-subs-only", "Solo subs y mods");
             this->toggleRow("requests-no-repeat", "No repetir jugados");
             this->toggleRow("requests-paid-first", "Canjes primero");
-            this->toggleRow("requests-notify", "Avisar pedidos nuevos");
-            this->toggleRow("requests-chat-info", "Comandos !cola y !pos");
-            this->toggleRow("requests-announce", "Avisar al abrir");
             this->liveNoteRow([] {
                 auto const& queue = App::get().requests.queue();
                 return fmt::format("En cola: {}  -  la cola esta {}", queue.items().size(),
                     queue.open ? "abierta" : "cerrada");
             });
+        } else if (s_page == 1) {
+            this->toggleRow("requests-notify", "Avisar en el juego");
+            this->toggleRow("requests-chat-info", "Comandos !cola y !pos");
+            this->toggleRow("requests-announce", "Avisar al abrir un nivel");
+            this->noteRow("Los avisos en el chat necesitan la app (solo Windows)");
         } else {
             this->toggleRow("requests-fetch-info", "Nombre, creador y dificultad");
             this->toggleRow("requests-fetch-tiers", "Tiers, AREDL y EDEL");
