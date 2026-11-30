@@ -44,6 +44,8 @@ namespace gdt {
         void loadFilters();
         void dispatchChat(ChatMessage const& msg);
         void levelCommand(ChatMessage const& msg);
+        void helpCommand(ChatMessage const& msg);
+        std::chrono::steady_clock::time_point m_lastHelp{};
         // Avisa cuando se conecta o se corta, siempre fuera de los niveles
         void watchConnection();
         ConnState m_shownState = ConnState::Off;

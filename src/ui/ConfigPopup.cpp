@@ -668,6 +668,7 @@ protected:
         this->noteRow("Con la app: respuestas en el chat y canjes sin texto");
         this->toggleRow("app-enabled", "Usar la app");
         this->toggleRow("app-level-commands", "!nivel e !intentos");
+        this->toggleRow("app-help-command", "!gd (ayuda en el chat)");
         this->liveNoteRow([] { return "Estado: " + App::get().appStatusText(); });
         // el código no se muestra nunca: podría salir en el directo
         this->liveNoteRow([]() -> std::string {

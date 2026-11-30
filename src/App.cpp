@@ -87,6 +87,7 @@ void App::reconcile() {
 void App::dispatchChat(ChatMessage const& msg) {
     if (!msg.broadcaster && moderation::isListedUser(m_filters.blockedUsers, msg.login)) return;
     this->levelCommand(msg);
+    this->helpCommand(msg);
     for (auto module : this->modules())
         if (module->enabled()) module->onChat(msg);
 }
@@ -114,6 +115,21 @@ void App::levelCommand(ChatMessage const& msg) {
     if (now - m_lastLevelAnswer < std::chrono::seconds(8)) return;
     m_lastLevelAnswer = now;
     this->reply("@" + msg.login + " " + *answer, msg.id);
+}
+
+void App::helpCommand(ChatMessage const& msg) {
+    if (!msg.text.starts_with('!') || !this->appConnected() || !settingBool("app-help-command")) return;
+    auto words = text::words(msg.text);
+    if (words.empty() || text::lower(words[0]) != "!gd") return;
+    auto now = std::chrono::steady_clock::now();
+    if (now - m_lastHelp < std::chrono::seconds(15)) return;
+    m_lastHelp = now;
+    HelpInfo info;
+    info.effects = effects.enabled() && !effects.paused() && settingBool("effects-chat-commands");
+    info.requests = requests.enabled() && requests.queue().open;
+    info.queueInfo = requests.enabled() && settingBool("requests-chat-info");
+    info.levelInfo = settingBool("app-level-commands");
+    this->reply("@" + msg.login + " " + helpAnswer(info), msg.id);
 }
 
 void App::handleRedeem(bridge::Redeem const& redeem) {

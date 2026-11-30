@@ -338,6 +338,10 @@ static void testNewCore() {
         CHECK(levelCommandAnswer("!nivel", &mine) == "es Stereo Madness de RobTop (ID 128), lo pidio Fulano");
     }
 
+    // !gd
+    CHECK(helpAnswer({}) == "ahora no hay comandos disponibles");
+    CHECK(helpAnswer({true, true, false, false}) == "efectos: !fx lista | pedir un nivel: !req ID");
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

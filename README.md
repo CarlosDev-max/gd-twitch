@@ -62,6 +62,7 @@ a los valores de fábrica la página que estás viendo.
 | `!reqban <id>`, `!requnban <id>` | Streamer y mods | Bloquea o desbloquea un nivel |
 | `!nivel`, `!intentos` * | Todos | Qué nivel estás jugando (y quién lo pidió) y cuántos intentos llevás |
 | `!chatclear`, `!chatoff`, `!chaton` | Streamer y mods | Limpia, oculta o muestra el chat en pantalla |
+| `!gd` * | Todos | Dice qué comandos se pueden usar en ese momento |
 
 \* Responden en el chat, así que necesitan la app conectada. De un nivel sin subir, `!nivel` no dice
 el nombre.

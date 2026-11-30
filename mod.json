@@ -90,6 +90,7 @@
 		"app-title": { "type": "title", "name": "App opcional (PC)" },
 		"app-enabled": { "type": "bool", "name": "Usar la app", "description": "Conecta el mod con la app GD Twitch en esta PC.", "default": false },
 		"app-level-commands": {"type": "bool", "name": "Comandos !nivel e !intentos", "description": "Responde en el chat que nivel estas jugando y cuantos intentos llevas. De un nivel sin subir no dice el nombre. Necesita la app.", "default": true},
+		"app-help-command": {"type": "bool", "name": "Comando !gd", "description": "Con la app conectada, !gd responde que comandos se pueden usar en ese momento.", "default": true},
 		"app-token": { "type": "string", "name": "Codigo de vinculacion", "description": "Copialo desde la app y usa Pegar codigo. No lo muestres en el directo.", "default": "" },
 		"app-port": { "type": "int", "name": "Puerto", "description": "Tiene que ser el mismo puerto que dice la app.", "default": 47832, "min": 1024, "max": 65535 }
 	}
