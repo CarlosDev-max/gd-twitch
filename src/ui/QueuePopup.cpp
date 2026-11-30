@@ -61,7 +61,7 @@ protected:
             }
             ui::label(m_content, title, {18.f, y + 11.f}, .4f, 240.f, "bigFont.fnt", 0.f);
             ui::label(m_content, detail, {18.f, y - 1.f}, .5f, 240.f, "chatFont.fnt", 0.f);
-            auto extra = "pidio " + item.displayName;
+            auto extra = "pidio " + item.displayName + (item.paid ? " (canje)" : "");
             if (item.info == InfoState::Ready && !item.rank.empty()) extra = item.rank + " - " + extra;
             ui::label(m_content, extra, {18.f, y - 11.f}, .45f, 240.f, "chatFont.fnt", 0.f)
                 ->setColor({170, 210, 255});

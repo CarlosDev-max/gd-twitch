@@ -23,7 +23,11 @@ AddResult RequestQueue::add(LevelRequest r, RequestRules const& rules) {
     }
     if (m_items.size() >= rules.maxQueue) return AddResult::QueueFull;
     if (rules.maxPerUser && mine >= rules.maxPerUser) return AddResult::UserLimit;
-    m_items.push_back(std::move(r));
+    auto spot = m_items.end();
+    // detrás de los canjes que ya estaban, delante del primer pedido gratis
+    if (rules.paidFirst && r.paid)
+        spot = std::find_if(m_items.begin(), m_items.end(), [](auto& item) { return !item.paid; });
+    m_items.insert(spot, std::move(r));
     return AddResult::Added;
 }
 
@@ -63,6 +67,12 @@ LevelRequest* RequestQueue::find(int levelId) {
     return nullptr;
 }
 
+size_t RequestQueue::position(int levelId) const {
+    for (size_t i = 0; i < m_items.size(); ++i)
+        if (m_items[i].levelId == levelId) return i + 1;
+    return 0;
+}
+
 void RequestQueue::block(int levelId) {
     m_blocked.insert(levelId);
     this->take(levelId);
@@ -74,14 +84,14 @@ static std::string clean(std::string s) {
     return s;
 }
 
-// Una request por línea: id, login, nombre, estado, nivel, creador, dificultad, puesto
+// Una request por línea: id, login, nombre, estado, nivel, creador, dificultad, puesto, canje
 // (las líneas de la v0.1 solo tienen los tres primeros campos)
 std::string RequestQueue::serialize() const {
     std::string out;
     for (auto& r : m_items) {
         out += std::to_string(r.levelId);
         for (auto const& field : {r.login, r.displayName, std::to_string(static_cast<int>(r.info)),
-                                  r.name, r.creator, r.difficulty, r.rank}) {
+                                  r.name, r.creator, r.difficulty, r.rank, std::string(r.paid ? "1" : "0")}) {
             out += '\t' + clean(field);
         }
         out += '\n';
@@ -111,6 +121,7 @@ void RequestQueue::deserialize(std::string_view data) {
             if (f[3] == "2") r.info = InfoState::Missing;
             r.name = f[4]; r.creator = f[5]; r.difficulty = f[6]; r.rank = f[7];
         }
+        if (f.size() >= 9) r.paid = f[8] == "1";
         m_items.push_back(std::move(r));
     }
 }

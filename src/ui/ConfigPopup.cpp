@@ -592,6 +592,7 @@ protected:
             this->numberRow("requests-max-per-user", "Pedidos por usuario", 1);
             this->toggleRow("requests-subs-only", "Solo subs y mods");
             this->toggleRow("requests-no-repeat", "No repetir jugados");
+            this->toggleRow("requests-paid-first", "Canjes primero");
             this->toggleRow("requests-notify", "Avisar pedidos nuevos");
             this->liveNoteRow([] {
                 auto const& queue = App::get().requests.queue();

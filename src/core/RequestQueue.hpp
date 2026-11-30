@@ -16,6 +16,7 @@ namespace gdt {
         std::string name, creator, difficulty;
         std::string rank;  // tier de GDDL o puesto en AREDL
         bool unrated = false, platformer = false;  // para los filtros; no se guardan
+        bool paid = false;  // entró con un canje
     };
 
     // Qué niveles acepta el streamer una vez que se conocen sus datos
@@ -30,6 +31,7 @@ namespace gdt {
         size_t maxQueue = 50;
         size_t maxPerUser = 2;  // 0 = sin límite (canjes de puntos)
         bool rejectPlayed = false;
+        bool paidFirst = false;  // los canjes van delante de los gratis
     };
 
     enum class AddResult { Added, Closed, Duplicate, QueueFull, UserLimit, Blocked, Played };
@@ -44,6 +46,8 @@ namespace gdt {
         void clear() { m_items.clear(); }
         std::deque<LevelRequest> const& items() const { return m_items; }
         LevelRequest* find(int levelId);
+        // Lugar en la cola contando desde 1; 0 si no está
+        size_t position(int levelId) const;
 
         // Niveles que el streamer ya abrió. No se guardan: valen mientras el juego sigue abierto
         void markPlayed(int levelId) { m_played.insert(levelId); }

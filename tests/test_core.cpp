@@ -215,6 +215,21 @@ static void testNewCore() {
     CHECK(played.add({128, "a", "A"}, {50, 2, true}) == AddResult::Played);
     CHECK(played.add({128, "a", "A"}, {50, 2, false}) == AddResult::Added);
 
+    // los canjes pasan delante
+    RequestQueue priority;
+    RequestRules paidRules{50, 0, false, true};
+    LevelRequest paidOne{300, "p", "P"}, paidTwo{400, "q", "Q"};
+    paidOne.paid = paidTwo.paid = true;
+    priority.add({100, "a", "A"}, paidRules);
+    priority.add(paidOne, paidRules);
+    priority.add({200, "b", "B"}, paidRules);
+    priority.add(paidTwo, paidRules);
+    CHECK(priority.position(300) == 1 && priority.position(400) == 2 && priority.position(100) == 3);
+    CHECK(priority.position(999) == 0);
+    RequestQueue reloaded;
+    reloaded.deserialize(priority.serialize());
+    CHECK(reloaded.items().size() == 4 && reloaded.items()[0].paid && !reloaded.items()[3].paid);
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

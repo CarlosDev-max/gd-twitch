@@ -75,10 +75,12 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
         return false;
     }
     LevelRequest request{*levelId, login, name};
+    request.paid = paid;
     RequestRules rules{
         static_cast<size_t>(settingInt("requests-max-queue")),
         paid ? 0 : static_cast<size_t>(settingInt("requests-max-per-user")),
         settingBool("requests-no-repeat"),
+        settingBool("requests-paid-first"),
     };
     switch (m_queue.add(std::move(request), rules)) {
         case AddResult::Added: break;
@@ -90,7 +92,7 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
         case AddResult::Played: answer("ese nivel ya se jugo"); return false;
     }
     this->save();
-    answer(fmt::format("agregue el nivel {} (lugar {})", *levelId, m_queue.items().size()));
+    answer(fmt::format("agregue el nivel {} (lugar {})", *levelId, m_queue.position(*levelId)));
     if (settingBool("requests-notify") && !PlayLayer::get()) {
         Notification::create(fmt::format("{} pidio el nivel {}", name, *levelId), NotificationIcon::Info)->show();
     }

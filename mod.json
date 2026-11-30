@@ -60,6 +60,7 @@
 		"requests-max-per-user": { "type": "int", "name": "Pedidos por usuario", "description": "Cuantos niveles puede tener en la cola cada persona.", "default": 2, "min": 1, "max": 20 },
 		"requests-subs-only": { "type": "bool", "name": "Solo subs y mods", "description": "Solo pueden pedir niveles los suscriptores y los mods.", "default": false },
 		"requests-no-repeat": {"type": "bool", "name": "No repetir jugados", "description": "No acepta de nuevo un nivel que ya abriste desde la cola. Se olvida al cerrar el juego.", "default": true},
+		"requests-paid-first": {"type": "bool", "name": "Canjes primero", "description": "Los pedidos con puntos del canal pasan delante de los gratis.", "default": true},
 		"requests-notify": { "type": "bool", "name": "Avisar pedidos nuevos", "description": "Nunca avisa mientras estas en un nivel.", "default": true },
 		"requests-fetch-info": { "type": "bool", "name": "Traer datos del nivel", "description": "Nombre, creador y dificultad desde el servidor de GD.", "default": true },
 		"requests-fetch-tiers": { "type": "bool", "name": "Traer tier de los demons", "description": "Tier de GDDL. En los extremes, puesto en AREDL y enjoyment de EDEL.", "default": true },
