@@ -10,6 +10,7 @@ char const* filterReason(LevelRequest const& request, LevelFilter const& filter)
     if (request.info != InfoState::Ready) return nullptr;
     if (filter.onlyRated && request.unrated) return "no tiene rate";
     if (!filter.allowPlatformer && request.platformer) return "es de plataforma";
+    if (!request.platformer && request.lengthIndex > filter.maxLength) return "es demasiado largo";
     return nullptr;
 }
 

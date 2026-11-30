@@ -59,6 +59,7 @@ std::optional<LevelData> parseLevelSearch(std::string_view body, int levelId) {
         static constexpr char const* kLengths[] = {"Muy corto", "Corto", "Medio", "Largo", "XL", "Plataforma"};
         if (int length = number(keys[15]); !keys[15].empty() && length >= 0 && length <= 5) {
             out.length = kLengths[length];
+            out.lengthIndex = length;
             out.platformer = length == 5;
         }
         // 42: 1 epic, 2 legendary, 3 mythic; 19: mayor que 0 si es featured

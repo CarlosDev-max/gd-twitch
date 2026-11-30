@@ -310,6 +310,20 @@ static void testNewCore() {
         CHECK(q.position(111) == 0);
     }
 
+    // filtro de largo
+    {
+        LevelRequest r{111, "a", "A"};
+        r.info = InfoState::Ready;
+        r.lengthIndex = 4;
+        LevelFilter filter;
+        CHECK(!filterReason(r, filter));
+        filter.maxLength = 3;
+        CHECK(filterReason(r, filter));
+        r.lengthIndex = 5;
+        r.platformer = true;
+        CHECK(!filterReason(r, filter));
+    }
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

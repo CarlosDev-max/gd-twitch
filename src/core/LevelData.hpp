@@ -11,6 +11,7 @@ namespace gdt {
         bool extreme = false;
         bool platformer = false;
         std::string length;  // "Corto", "XL", "Plataforma"...
+        int lengthIndex = -1;  // 0 muy corto ... 4 XL, 5 plataforma; -1 si no vino
         std::string rating;  // "Featured", "Epic"... vacío si es un rated común o no está rated
     };
 

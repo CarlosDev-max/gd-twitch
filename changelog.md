@@ -19,7 +19,7 @@
 
 **Level requests**
 - Datos del nivel: nombre, creador, dificultad, estrellas, largo, rate, tier de GDDL, AREDL/AREPL y EDEL.
-- Canjes primero, no repetir jugados y filtros por rate o plataforma.
+- Canjes primero, no repetir jugados y filtros por rate, plataforma o largo.
 - Sonido opcional cuando llega un pedido.
 - `!reqtop` para que los mods suban un pedido al primer lugar.
 - `!cambiar` para corregir un pedido sin perder el lugar.

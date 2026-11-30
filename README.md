@@ -97,7 +97,8 @@ Pedidos → Datos.
 - **Sonido:** opcionalmente suena algo corto cuando llega un pedido y no estás en un nivel.
 - **Canjes primero:** los pedidos pagados con puntos pasan delante de los gratis.
 - **No repetir jugados:** un nivel que ya abriste no se vuelve a aceptar hasta cerrar el juego.
-- **Filtros:** podés aceptar solo niveles con rate o rechazar los de plataforma. Se aplican cuando
+- **Filtros:** podés aceptar solo niveles con rate, rechazar los de plataforma o poner un largo
+  máximo (hasta Medio o hasta Largo). Se aplican cuando
   llegan los datos del nivel, así que necesitan "Nombre, creador y dificultad".
 - El ID se encuentra aunque venga como `#128` o con texto alrededor, mientras haya un solo número
   que pueda ser un ID.

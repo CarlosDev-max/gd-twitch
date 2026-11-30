@@ -16,6 +16,7 @@ namespace gdt {
         std::string name, creator, difficulty;
         std::string rank;  // tier de GDDL o puesto en AREDL
         bool unrated = false, platformer = false;  // para los filtros; no se guardan
+        int lengthIndex = -1;  // igual que LevelData::lengthIndex; tampoco se guarda
         bool paid = false;  // entró con un canje
     };
 
@@ -23,6 +24,7 @@ namespace gdt {
     struct LevelFilter {
         bool onlyRated = false;
         bool allowPlatformer = true;
+        int maxLength = 4;  // largo máximo de un nivel normal: 2 medio, 3 largo, 4 XL
     };
     // Motivo por el que el nivel no pasa el filtro, o nullptr si pasa
     char const* filterReason(LevelRequest const& request, LevelFilter const& filter);

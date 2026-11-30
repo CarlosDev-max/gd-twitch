@@ -78,6 +78,7 @@
 		"requests-reject-missing": { "type": "bool", "name": "Sacar niveles que no existen", "description": "Si el servidor de GD dice que el nivel no existe, se saca de la cola.", "default": false },
 		"requests-only-rated": {"type": "bool", "name": "Solo niveles con rate", "description": "Saca de la cola los niveles sin estrellas. Necesita que se consulten los datos.", "default": false},
 		"requests-allow-platformer": {"type": "bool", "name": "Aceptar plataforma", "description": "Si lo apagas, saca de la cola los niveles de plataforma.", "default": true},
+		"requests-max-length": {"type": "string", "name": "Largo maximo", "description": "Saca de la cola los niveles mas largos que esto. Necesita los datos del nivel. Los de plataforma se manejan aparte.", "default": "cualquiera", "one-of": ["cualquiera", "largo", "medio"]},
 
 		"moderation-title": { "type": "title", "name": "Moderacion" },
 		"blocked-users": { "type": "string", "name": "Usuarios bloqueados", "description": "Separados por coma. No aparecen en el chat ni pueden pedir niveles o efectos.", "default": "" },

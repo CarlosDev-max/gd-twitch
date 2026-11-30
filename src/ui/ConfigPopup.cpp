@@ -638,6 +638,8 @@ protected:
             this->toggleRow("requests-reject-missing", "Sacar los que no existen");
             this->toggleRow("requests-only-rated", "Solo con rate");
             this->toggleRow("requests-allow-platformer", "Aceptar plataforma");
+            this->selectorRow("requests-max-length", "Largo maximo",
+                {{"cualquiera", "Todos"}, {"largo", "Hasta Largo"}, {"medio", "Hasta Medio"}});
         }
         this->footer({
             {"Pedido de prueba", [] {
