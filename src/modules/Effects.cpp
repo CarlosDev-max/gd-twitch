@@ -137,6 +137,18 @@ void Effects::onChat(ChatMessage const& msg) {
         if (command == "!fxstart") return this->setPaused(false);
     }
     auto current = rules();
+    // "!fx" solo, o "!fx lista": responde qué efectos hay (necesita la app)
+    if (auto words = text::words(msg.text);
+        current.chatCommands && !words.empty() && text::lower(words[0]) == "!fx"
+        && (words.size() == 1 || text::lower(words[1]) == "lista")) {
+        auto now = std::chrono::steady_clock::now();
+        auto names = allowedNames(current);
+        if (!names.empty() && now - m_lastList >= std::chrono::seconds(10)) {
+            m_lastList = now;
+            App::get().reply("@" + msg.login + " efectos: " + names + ", azar. Usa !fx nombre", msg.id);
+        }
+        if (msg.bits == 0 && msg.rewardId.empty()) return;
+    }
     if (!msg.rewardId.empty() && msg.rewardId != current.rewardId) {
         m_lastRewardId = msg.rewardId;
         log::info("Canje de puntos con texto, ID: {}", msg.rewardId);

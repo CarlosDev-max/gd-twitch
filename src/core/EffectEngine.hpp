@@ -39,6 +39,9 @@ namespace gdt {
     // Uno de los efectos permitidos según `seed`; nullopt si no hay ninguno
     std::optional<Effect> pickAllowed(EffectRules const& rules, unsigned seed);
 
+    // "voltear, espejo, ..." con los permitidos; vacío si no hay ninguno
+    std::string allowedNames(EffectRules const& rules);
+
     // Decide qué pide un mensaje. nullopt si no es un pedido de efecto válido.
     std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRules const& rules);
 

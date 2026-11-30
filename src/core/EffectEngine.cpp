@@ -36,6 +36,16 @@ std::optional<Effect> pickAllowed(EffectRules const& rules, unsigned seed) {
     return options[seed % count];
 }
 
+std::string allowedNames(EffectRules const& rules) {
+    std::string out;
+    for (size_t i = 0; i < kEffectCount; ++i) {
+        if (!rules.allowed[i]) continue;
+        if (!out.empty()) out += ", ";
+        out += effectInfo(static_cast<Effect>(i)).alias;
+    }
+    return out;
+}
+
 std::optional<EffectRequest> readEffectRequest(ChatMessage const& msg, EffectRules const& rules) {
     auto words = text::words(msg.text);
     if (words.empty()) return std::nullopt;

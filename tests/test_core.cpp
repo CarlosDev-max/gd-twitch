@@ -281,6 +281,8 @@ static void testNewCore() {
     lottery.allowed[static_cast<size_t>(Effect::Zoom)] = true;
     CHECK(pickAllowed(lottery, 12345) == Effect::Zoom && isRandomWord("AZAR") && !isRandomWord("zoom"));
 
+    CHECK(allowedNames(lottery) == "zoom");
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

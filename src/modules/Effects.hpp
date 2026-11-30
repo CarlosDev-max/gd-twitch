@@ -52,5 +52,6 @@ namespace gdt {
         std::string m_hudText;
         std::string m_lastRewardId;
         bool m_levelDone = false;
+        std::chrono::steady_clock::time_point m_lastList{};
     };
 }
