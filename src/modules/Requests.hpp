@@ -32,6 +32,7 @@ namespace gdt {
         void playRandom();
     private:
         void save();
+        void swap(ChatMessage const& msg, std::string const& input);
         void infoChanged(int levelId);
         // false si todavía no pasó la pausa entre respuestas informativas
         bool infoCooldownOver();

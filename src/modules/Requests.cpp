@@ -103,6 +103,29 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
     return true;
 }
 
+void Requests::swap(ChatMessage const& msg, std::string const& input) {
+    auto answer = [&](std::string const& message) {
+        App::get().reply("@" + msg.login + " " + message, msg.id);
+    };
+    auto levelId = RequestQueue::findLevelId(input);
+    if (!levelId) return answer("manda el ID del nivel nuevo, por ejemplo: !cambiar 128");
+    RequestRules rules;
+    rules.rejectPlayed = settingBool("requests-no-repeat");
+    auto result = m_queue.swapLast(msg.login, *levelId, rules);
+    if (!result) return answer("no tenes pedidos para cambiar");
+    switch (*result) {
+        case AddResult::Added:
+            this->save();
+            return answer(fmt::format("cambie tu pedido por el nivel {} (lugar {})", *levelId,
+                m_queue.position(*levelId)));
+        case AddResult::Closed: return answer("la cola esta cerrada");
+        case AddResult::Duplicate: return answer("ese nivel ya esta en la cola");
+        case AddResult::Blocked: return answer("ese nivel esta bloqueado");
+        case AddResult::Played: return answer("ese nivel ya se jugo");
+        default: return;
+    }
+}
+
 bool Requests::infoCooldownOver() {
     auto now = std::chrono::steady_clock::now();
     if (now - m_lastInfo < std::chrono::seconds(8)) return false;
@@ -146,13 +169,15 @@ void Requests::onChat(ChatMessage const& msg) {
             return;
         }
     }
-    if ((cmd != "!req" && cmd != "!request") || words.size() < 2) return;
+    bool wantsSwap = cmd == "!cambiar" || cmd == "!reqswap";
+    if ((cmd != "!req" && cmd != "!request" && !wantsSwap) || words.size() < 2) return;
     if (settingBool("requests-subs-only") && !msg.subscriber && !msg.canModerate()) return;
 
     auto name = text::toAscii(msg.displayName);
     if (name.empty()) name = msg.login;
     // todo lo que sigue al comando, por si el ID no es la primera palabra
     auto arguments = msg.text.substr(msg.text.find(words[0]) + words[0].size());
+    if (wantsSwap) return this->swap(msg, arguments);
     this->submit(msg.login, name, arguments, msg.id, false);
 }
 

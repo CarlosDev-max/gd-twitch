@@ -54,6 +54,7 @@ a los valores de fábrica la página que estás viendo.
 | `!fxclear` | Streamer y mods | Corta los activos, sin frenar los siguientes |
 | `!req <id>` / `!request <id>` | Todos o solo subs y mods | Pide un nivel |
 | `!unreq` | Quien pidió | Borra su último pedido |
+| `!cambiar <id>` / `!reqswap <id>` | Quien pidió | Cambia su último pedido sin perder el lugar |
 | `!cola`, `!pos` * | Todos | Qué niveles siguen y en qué lugar están los tuyos |
 | `!reqopen`, `!reqclose` | Streamer y mods | Abre o cierra la cola |
 | `!reqdel <id>`, `!reqclear` | Streamer y mods | Borra un pedido o toda la cola |

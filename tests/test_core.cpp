@@ -298,6 +298,18 @@ static void testNewCore() {
         CHECK(!q.moveToFront(999));
     }
 
+    // !cambiar
+    {
+        RequestQueue q;
+        q.add({111, "a", "A"}, {});
+        q.add({222, "b", "B"}, {});
+        CHECK(!q.swapLast("c", 333, {}));
+        CHECK(q.swapLast("a", 222, {}) == AddResult::Duplicate);
+        CHECK(q.swapLast("a", 333, {}) == AddResult::Added);
+        CHECK(q.position(333) == 1 && q.items().size() == 2);
+        CHECK(q.position(111) == 0);
+    }
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

@@ -58,6 +58,9 @@ namespace gdt {
         bool moveToBack(int levelId);
         // !reqtop: el nivel pasa a ser el siguiente
         bool moveToFront(int levelId);
+        // !cambiar: otro nivel en el lugar del último pedido de ese usuario.
+        // nullopt si no tiene ninguno en la cola.
+        std::optional<AddResult> swapLast(std::string_view login, int levelId, RequestRules const& rules);
 
         // Niveles que el streamer ya abrió. No se guardan: valen mientras el juego sigue abierto
         void markPlayed(int levelId) { m_played.insert(levelId); }

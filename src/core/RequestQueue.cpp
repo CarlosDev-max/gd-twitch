@@ -139,6 +139,20 @@ bool RequestQueue::moveToFront(int levelId) {
     return true;
 }
 
+std::optional<AddResult> RequestQueue::swapLast(std::string_view login, int levelId, RequestRules const& rules) {
+    auto mine = std::find_if(m_items.rbegin(), m_items.rend(), [&](auto& r) { return r.login == login; });
+    if (mine == m_items.rend()) return std::nullopt;
+    if (!open) return AddResult::Closed;
+    if (m_blocked.contains(levelId)) return AddResult::Blocked;
+    if (rules.rejectPlayed && m_played.contains(levelId)) return AddResult::Played;
+    if (this->find(levelId)) return AddResult::Duplicate;
+    // los datos del nivel anterior no sirven: se vuelven a consultar
+    LevelRequest next{levelId, mine->login, mine->displayName};
+    next.paid = mine->paid;
+    *mine = std::move(next);
+    return AddResult::Added;
+}
+
 void RequestQueue::block(int levelId) {
     m_blocked.insert(levelId);
     this->take(levelId);
