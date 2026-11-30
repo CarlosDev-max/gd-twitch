@@ -10,6 +10,7 @@ import { EventSub, type SocketLike } from "../src/core/eventsub";
 import { ReplyQueue, sanitizeReply } from "../src/core/replies";
 import { Session } from "../src/core/session";
 import { Controller, loadSettings } from "../src/core/controller";
+import { restoreBounds } from "../src/core/windowState";
 import { decode, encode } from "../src/core/protocol";
 import { type Fetch, type Tokens, TwitchError, pollDeviceFlow, sendChatMessage } from "../src/core/twitch";
 import { readJsonFile, writeJsonFile } from "../src/main/store";
@@ -327,4 +328,15 @@ test("de punta a punta: login, canje al juego y respuesta al chat", async () => 
   } finally {
     await controller.stop();
   }
+});
+
+test("ventana: solo se restaura si queda a la vista", () => {
+  const screens = [{ x: 0, y: 0, width: 1920, height: 1040 }];
+  const good = { x: 100, y: 50, width: 760, height: 780 };
+  assert.deepEqual(restoreBounds(good, screens), good);
+  assert.equal(restoreBounds({ ...good, x: 4000 }, screens), undefined);
+  assert.equal(restoreBounds({ ...good, y: -500 }, screens), undefined);
+  assert.equal(restoreBounds({ ...good, width: 10 }, screens), undefined);
+  assert.equal(restoreBounds(undefined, screens), undefined);
+  assert.equal(restoreBounds({ x: "1" }, screens), undefined);
 });

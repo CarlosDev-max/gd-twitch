@@ -1,9 +1,10 @@
-import { app, BrowserWindow, clipboard, ipcMain, safeStorage, shell } from "electron";
+import { app, BrowserWindow, clipboard, ipcMain, safeStorage, screen, shell } from "electron";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { Controller, loadSettings } from "../core/controller";
 import type { SocketLike } from "../core/eventsub";
 import type { TokenStore } from "../core/session";
+import { restoreBounds } from "../core/windowState";
 import { readJsonFile, writeJsonFile } from "./store";
 
 const TWITCH_SOCKET_HOST = "eventsub.wss.twitch.tv";
@@ -44,10 +45,15 @@ function publish(): void {
   if (controller && window && !window.isDestroyed()) window.webContents.send("state", controller.getState());
 }
 
-function createWindow(): void {
+function createWindow(boundsPath: string): void {
+  const saved = restoreBounds(
+    readJsonFile(boundsPath),
+    screen.getAllDisplays().map((display) => display.workArea),
+  );
   window = new BrowserWindow({
     width: 760,
     height: 780,
+    ...saved,
     minWidth: 520,
     minHeight: 500,
     title: "GD Twitch",
@@ -59,6 +65,9 @@ function createWindow(): void {
       nodeIntegration: false,
       sandbox: true,
     },
+  });
+  window.on("close", () => {
+    if (window) writeJsonFile(boundsPath, window.getNormalBounds());
   });
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event) => event.preventDefault());
@@ -130,7 +139,7 @@ async function main(): Promise<void> {
     }
   });
 
-  createWindow();
+  createWindow(join(folder, "ventana.json"));
   await controller.start();
 }
 
