@@ -88,8 +88,10 @@ void Effects::drawHud() {
     if (settingBool("effects-hud") && PlayLayer::get()) {
         for (size_t i = 0; i < kEffectCount; ++i) {
             auto e = static_cast<Effect>(i);
-            if (m_engine.active(e))
-                lines.push_back(fmt::format("{} {}s", effectInfo(e).alias, static_cast<int>(m_engine.remaining(e) + .99)));
+            if (!m_engine.active(e)) continue;
+            auto line = fmt::format("{} {}s", effectInfo(e).alias, static_cast<int>(m_engine.remaining(e) + .99));
+            if (auto who = text::toAscii(m_engine.activatedBy(e)); !who.empty()) line += " - " + who;
+            lines.push_back(std::move(line));
         }
         if (auto waiting = m_engine.pending()) {
             auto const& next = m_engine.pendingRequests().front();
@@ -105,7 +107,7 @@ void Effects::drawHud() {
 
     auto panel = m_hud.clear();
     if (lines.empty()) return;
-    constexpr float kWidth = 130.f, kLine = 12.f;
+    constexpr float kWidth = 160.f, kLine = 12.f;
     float height = lines.size() * kLine + 6.f;
     panel->addChild(CCLayerColor::create(ccc4(0, 0, 0, 110), kWidth, height));
     for (size_t i = 0; i < lines.size(); ++i) {

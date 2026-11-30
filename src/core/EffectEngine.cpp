@@ -50,7 +50,7 @@ bool EffectEngine::submit(EffectRequest const& r, EffectRules const& rules, doub
     if (m_paused) canApply = false;
     if (r.paid) {
         if (canApply && m_pending.empty() && !active(r.effect) && activeCount() < rules.maxActive) {
-            activate(r.effect, rules.duration);
+            activate(r.effect, rules.duration, r.displayName);
             return true;
         }
         if (m_pending.size() < kMaxPending) m_pending.push_back(r);
@@ -62,7 +62,7 @@ bool EffectEngine::submit(EffectRequest const& r, EffectRules const& rules, doub
         return false;
     m_lastFree = now;
     m_lastByUser[r.login] = now;
-    activate(r.effect, rules.duration);
+    activate(r.effect, rules.duration, r.displayName);
     return true;
 }
 
@@ -73,7 +73,7 @@ std::optional<EffectRequest> EffectEngine::tick(double dt, EffectRules const& ru
         if (active(it->effect)) continue;
         auto r = *it;
         m_pending.erase(it);
-        activate(r.effect, rules.duration);
+        activate(r.effect, rules.duration, r.displayName);
         return r;
     }
     return std::nullopt;

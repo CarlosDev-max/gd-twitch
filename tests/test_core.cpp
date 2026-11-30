@@ -273,6 +273,8 @@ static void testNewCore() {
     CHECK(!crowded.submit({Effect::Zoom, "p", "P", true}, one, 2, true) && crowded.pending() == 1);
     CHECK(!crowded.tick(1, one) && crowded.tick(20, one) && crowded.activeCount() == 1);
 
+    CHECK(crowded.activatedBy(Effect::Zoom) == "P");
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

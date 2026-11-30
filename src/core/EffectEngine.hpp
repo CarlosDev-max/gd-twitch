@@ -48,6 +48,8 @@ namespace gdt {
         std::optional<EffectRequest> tick(double dt, EffectRules const& rules);
         bool active(Effect e) const { return m_remaining[static_cast<size_t>(e)] > 0; }
         double remaining(Effect e) const { return m_remaining[static_cast<size_t>(e)]; }
+        // Quién pidió el efecto activo; vacío si fue una prueba
+        std::string const& activatedBy(Effect e) const { return m_by[static_cast<size_t>(e)]; }
         size_t pending() const { return m_pending.size(); }
         size_t activeCount() const;
         std::deque<EffectRequest> const& pendingRequests() const { return m_pending; }
@@ -61,8 +63,12 @@ namespace gdt {
         void reset();
         static constexpr size_t kMaxPending = 20;
     private:
-        void activate(Effect e, double duration) { m_remaining[static_cast<size_t>(e)] = duration; }
+        void activate(Effect e, double duration, std::string by = "") {
+            m_remaining[static_cast<size_t>(e)] = duration;
+            m_by[static_cast<size_t>(e)] = std::move(by);
+        }
         std::array<double, kEffectCount> m_remaining{};
+        std::array<std::string, kEffectCount> m_by{};
         std::deque<EffectRequest> m_pending;
         bool m_paused = false;
         std::optional<double> m_lastFree;
