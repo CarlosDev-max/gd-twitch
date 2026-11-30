@@ -28,6 +28,11 @@ SetCompressor /SOLID lzma
 Var GameDir
 
 !define MUI_ABORTWARNING
+!define MUI_ICON "icono.ico"
+!define MUI_UNICON "icono.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "lateral.bmp"
+!define MUI_UNWELCOMEFINISHPAGE_BITMAP "lateral.bmp"
+BrandingText "GD Twitch ${VERSION}"
 !define MUI_WELCOMEPAGE_TEXT "Este asistente instala el mod GD Twitch en Geometry Dash y, si querés, la app opcional.$\r$\n$\r$\nAntes de seguir, cerrá Geometry Dash. Geode ya tiene que estar instalado."
 !insertmacro MUI_PAGE_WELCOME
 ; makensis trabaja desde la carpeta de este archivo

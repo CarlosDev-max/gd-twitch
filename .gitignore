@@ -1,3 +1,5 @@
 build/
+# íconos que usa electron-builder
+!app/build/
 build-*/
 *.geode

@@ -20,7 +20,7 @@
     "directories": { "output": "release" },
     "files": ["dist/src/**/*", "package.json"],
     "asar": true,
-    "win": { "target": "dir" }
+    "win": { "target": "dir", "icon": "build/icon.ico" }
   },
   "devDependencies": {
     "@types/node": "~22.20.7",
