@@ -48,6 +48,8 @@ namespace gdt {
         LevelRequest* find(int levelId);
         // Lugar en la cola contando desde 1; 0 si no está
         size_t position(int levelId) const;
+        // La cola entera como texto, para pegarla en otro lado
+        std::string exportText() const;
         // "Saltar": el nivel pasa al final
         bool moveToBack(int levelId);
 

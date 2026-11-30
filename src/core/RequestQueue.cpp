@@ -73,6 +73,17 @@ size_t RequestQueue::position(int levelId) const {
     return 0;
 }
 
+std::string RequestQueue::exportText() const {
+    std::string out;
+    for (size_t i = 0; i < m_items.size(); ++i) {
+        auto const& r = m_items[i];
+        out += std::to_string(i + 1) + ". " + std::to_string(r.levelId);
+        if (!r.name.empty()) out += " - " + r.name;
+        out += " (pidio " + r.displayName + ")\n";
+    }
+    return out;
+}
+
 bool RequestQueue::moveToBack(int levelId) {
     auto item = this->take(levelId);
     if (!item) return false;

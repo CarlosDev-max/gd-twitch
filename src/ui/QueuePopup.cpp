@@ -99,6 +99,13 @@ protected:
             });
         }
 
+        if (!items.empty()) {
+            ui::button(menu, "Copiar", {78.f, 250.f}, .35f, [](auto) {
+                clipboard::write(App::get().requests.queue().exportText());
+                Notification::create("Cola copiada", NotificationIcon::Success)->show();
+            });
+        }
+
         ui::button(menu, "<", {28.f, 24.f}, .6f, [this](auto) { --m_page; m_seen = ~0u; });
         ui::button(menu, requests.queue().open ? "Cerrar cola" : "Abrir cola", {112.f, 24.f}, .55f, [](auto) {
             auto& r = App::get().requests;
