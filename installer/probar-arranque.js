@@ -99,6 +99,10 @@ async function report(app, label) {
   check(started === reference && started.includes("visible=True"),
     "la ventana minimizada sigue estando en la barra de tareas");
 
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].restore());
+  await until(async () => !(await windowState(app)).minimized, "se puede restaurar");
+  check(await box.isChecked(), "recuerda que la opción está activada");
+
   // solo informativo: qué pasa si se minimiza una ventana que nunca se mostró
   const hidden = await app.evaluate(async ({ BrowserWindow }) => {
     const window = new BrowserWindow({ show: false });
@@ -108,13 +112,6 @@ async function report(app, label) {
     return { handle, minimized: window.isMinimized(), electronVisible: window.isVisible() };
   });
   console.log(`--  sin mostrar y minimizada: electron(minimized=${hidden.minimized} visible=${hidden.electronVisible}) windows(${win32(hidden.handle)})`);
-  await app.evaluate(({ BrowserWindow }) => {
-    for (const extra of BrowserWindow.getAllWindows().slice(0)) if (extra.getTitle() !== "GD Twitch") extra.destroy();
-  });
-
-  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].restore());
-  await until(async () => !(await windowState(app)).minimized, "se puede restaurar");
-  check(await box.isChecked(), "recuerda que la opción está activada");
   await app.close();
 })().catch((error) => {
   console.error(error.message || error);
