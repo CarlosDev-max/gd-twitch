@@ -142,6 +142,17 @@ no te la olvidás antes de un directo.
 - La sesión se guarda cifrada con el almacén del sistema. El juego se conecta solo por
   `127.0.0.1` y con el código de vinculación. **No muestres ese código en el directo.**
 
+## Si algo no anda
+
+| Qué pasa | Qué mirar |
+|---|---|
+| No aparece ningún mensaje | Que el canal esté bien escrito (Inicio) y el módulo prendido. `!chatoff` lo deja oculto hasta `!chaton` |
+| Un mensaje no sale en pantalla | Los comandos `!`, los links, las palabras bloqueadas y los usuarios ocultos se filtran. También fijate si está "Mostrar solo a subs" |
+| `!fx` no hace nada | El módulo Efectos (viene apagado), que estés dentro de un nivel, las esperas, "solo en práctica" y "Proteger run desde" |
+| `!req` no agrega | Que la cola esté abierta y no se haya llegado a los límites. Sin la app, el mod no puede contestar por qué |
+| El mod no responde en el chat | Responder necesita la app abierta, conectada y con "Responder en el chat" activado |
+| La app no se conecta | El juego abierto, el mismo puerto en los dos lados, el código pegado y la misma cuenta que el canal del mod |
+
 ## Instalar
 
 **Con el asistente (Windows):** ejecutá `GDTwitch-Instalador-<versión>.exe`. Primero tenés que tener
