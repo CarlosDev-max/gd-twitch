@@ -38,6 +38,7 @@ void ChatOverlay::onChat(ChatMessage const& msg) {
 
     auto clean = text::toAscii(msg.text);
     if (settingBool("chat-trim-spam")) clean = text::squeeze(clean, 4);
+    if (settingBool("chat-calm-caps")) clean = text::calmCaps(clean);
     auto body = text::truncate(std::move(clean), 200);
     if (text::words(body).empty()) return;  // solo emojis u otro alfabeto
     auto name = text::toAscii(msg.displayName);

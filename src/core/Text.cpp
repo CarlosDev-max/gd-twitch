@@ -83,6 +83,17 @@ std::string squeeze(std::string_view s, size_t maxRun) {
     return out;
 }
 
+std::string calmCaps(std::string_view s) {
+    size_t upper = 0, letters = 0;
+    for (unsigned char c : s) {
+        if (std::isupper(c)) ++upper, ++letters;
+        else if (std::islower(c)) ++letters;
+    }
+    // "GG" o "LOL" no molestan: recién cuenta desde diez letras, y con 8 de cada 10 en mayúscula
+    if (letters < 10 || upper * 10 < letters * 8) return std::string(s);
+    return lower(s);
+}
+
 bool mentions(std::string_view message, std::string_view name) {
     if (name.empty()) return false;
     auto haystack = lower(message);

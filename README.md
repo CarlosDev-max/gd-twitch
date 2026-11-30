@@ -81,7 +81,7 @@ Los pagos (bits o puntos) no se pierden por cooldown: esperan hasta que entres a
 
 ## Chat en pantalla
 
-Recorta las letras repetidas (`JAAAAAAAAA`), junta los mensajes iguales con un contador y destaca
+Recorta las letras repetidas (`JAAAAAAAAA`), si querés pasa a minúsculas los mensajes a puro grito, junta los mensajes iguales con un contador y destaca
 los que te nombran, los que traen bits y a quien escribe por primera vez. Cada cosa se ajusta en
 Chat → Mensajes (los bits se destacan siempre).
 

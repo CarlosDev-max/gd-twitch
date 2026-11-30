@@ -324,6 +324,11 @@ static void testNewCore() {
         CHECK(!filterReason(r, filter));
     }
 
+    // gritos
+    CHECK(text::calmCaps("ESTO ES UN GRITO") == "esto es un grito");
+    CHECK(text::calmCaps("GG EZ") == "GG EZ");
+    CHECK(text::calmCaps("Hola Gente Linda de GD") == "Hola Gente Linda de GD");
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

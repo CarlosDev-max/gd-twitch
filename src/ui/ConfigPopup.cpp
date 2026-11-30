@@ -500,6 +500,7 @@ protected:
             this->toggleRow("chat-badges", "Insignias");
         } else if (s_page == 2) {
             this->toggleRow("chat-trim-spam", "Recortar letras repetidas");
+            this->toggleRow("chat-calm-caps", "Bajar los gritos");
             this->toggleRow("chat-group-repeats", "Juntar mensajes iguales");
             this->toggleRow("chat-highlight-mentions", "Resaltar menciones");
             this->toggleRow("chat-highlight-new", "Marcar a los nuevos");

@@ -8,6 +8,7 @@
 
 **Chat en pantalla**
 - Varios renglones por mensaje, insignias, posiciones nuevas y se mueve arrastrando.
+- Opción para pasar a minúsculas los mensajes a puro grito.
 - Recorta el spam de letras, junta repetidos y destaca menciones, bits y gente nueva.
 - `!chatclear`, `!chatoff` y `!chaton` para mods.
 
