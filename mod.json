@@ -21,7 +21,7 @@
 		"modules-title": { "type": "title", "name": "Modulos" },
 		"module-chat": { "type": "bool", "name": "Chat en pantalla", "description": "El chat de tu canal dibujado sobre el juego.", "default": true },
 		"module-effects": { "type": "bool", "name": "Efectos del chat", "description": "Tu chat puede activar efectos visuales mientras jugas. Viene apagado.", "default": false },
-		"module-requests": { "type": "bool", "name": "Level requests", "description": "El chat pide niveles con !r ID y vos manejas la cola.", "default": true },
+		"module-requests": { "type": "bool", "name": "Level requests", "description": "El chat pide niveles con !req ID y vos manejas la cola.", "default": true },
 
 		"chat-title": { "type": "title", "name": "Chat en pantalla" },
 		"chat-position": { "type": "string", "name": "Esquina", "description": "En que esquina aparece. A mano: donde lo hayas dejado con Mover chat.", "default": "arriba-izquierda", "one-of": ["arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha", "medio-izquierda", "medio-derecha", "personalizada"] },
