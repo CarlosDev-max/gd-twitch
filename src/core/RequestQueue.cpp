@@ -73,6 +73,31 @@ size_t RequestQueue::position(int levelId) const {
     return 0;
 }
 
+static std::string label(LevelRequest const& r) {
+    return r.name.empty() ? std::to_string(r.levelId) : r.name + " (" + std::to_string(r.levelId) + ")";
+}
+
+std::string RequestQueue::summary(size_t howMany) const {
+    std::string state = open ? "abierta" : "cerrada";
+    if (m_items.empty()) return "la cola esta " + state + " y no hay niveles";
+    std::string out = "cola " + state + " con " + std::to_string(m_items.size()) + ". Siguen: ";
+    for (size_t i = 0; i < m_items.size() && i < howMany; ++i) {
+        if (i) out += ", ";
+        out += label(m_items[i]);
+    }
+    return out;
+}
+
+std::string RequestQueue::positionsOf(std::string_view login) const {
+    std::string out;
+    for (size_t i = 0; i < m_items.size(); ++i) {
+        if (m_items[i].login != login) continue;
+        out += out.empty() ? "tus pedidos: " : ", ";
+        out += label(m_items[i]) + " en el lugar " + std::to_string(i + 1);
+    }
+    return out.empty() ? "no tenes pedidos en la cola" : out;
+}
+
 std::string RequestQueue::exportText() const {
     std::string out;
     for (size_t i = 0; i < m_items.size(); ++i) {

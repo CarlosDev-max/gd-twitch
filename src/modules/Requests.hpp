@@ -33,6 +33,9 @@ namespace gdt {
     private:
         void save();
         void infoChanged(int levelId);
+        // false si todavía no pasó la pausa entre respuestas informativas
+        bool infoCooldownOver();
+        std::chrono::steady_clock::time_point m_lastInfo{};
         RequestQueue m_queue;
         LevelFetcher m_fetcher;
         geode::Function<void(int)> m_onInfo;

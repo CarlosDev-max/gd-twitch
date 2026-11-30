@@ -236,6 +236,10 @@ static void testNewCore() {
     exported.add({128, "a", "Ana"}, {});
     CHECK(exported.exportText() == "1. 128 (pidio Ana)\n");
 
+    CHECK(exported.summary(3) == "cola abierta con 1. Siguen: 128");
+    CHECK(exported.positionsOf("a") == "tus pedidos: 128 en el lugar 1");
+    CHECK(exported.positionsOf("z") == "no tenes pedidos en la cola");
+
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);
     CHECK(stepValue(5, 5, 1, 200, -1) == 1 && stepValue(200, 5, 1, 200, 1) == 200);

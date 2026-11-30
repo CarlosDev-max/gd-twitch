@@ -48,6 +48,10 @@ namespace gdt {
         LevelRequest* find(int levelId);
         // Lugar en la cola contando desde 1; 0 si no está
         size_t position(int levelId) const;
+        // Respuesta a !cola: cuántos hay y cuáles siguen
+        std::string summary(size_t howMany) const;
+        // Respuesta a !pos: los pedidos de ese usuario y su lugar
+        std::string positionsOf(std::string_view login) const;
         // La cola entera como texto, para pegarla en otro lado
         std::string exportText() const;
         // "Saltar": el nivel pasa al final

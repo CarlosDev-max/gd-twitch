@@ -102,10 +102,28 @@ bool Requests::submit(std::string const& login, std::string const& name, std::st
     return true;
 }
 
+bool Requests::infoCooldownOver() {
+    auto now = std::chrono::steady_clock::now();
+    if (now - m_lastInfo < std::chrono::seconds(8)) return false;
+    m_lastInfo = now;
+    return true;
+}
+
 void Requests::onChat(ChatMessage const& msg) {
     auto words = text::words(msg.text);
     if (words.empty()) return;
     auto cmd = text::lower(words[0]);
+
+    bool wantsQueue = cmd == "!cola" || cmd == "!queue";
+    bool wantsPosition = cmd == "!pos" || cmd == "!mipos";
+    if (wantsQueue || wantsPosition) {
+        // sin la app no hay con qué responder; la pausa evita que el chat lo use para llenar todo
+        if (settingBool("requests-chat-info") && App::get().appConnected() && this->infoCooldownOver()) {
+            auto answer = wantsQueue ? m_queue.summary(3) : m_queue.positionsOf(msg.login);
+            App::get().reply("@" + msg.login + " " + answer, msg.id);
+        }
+        return;
+    }
 
     if (cmd == "!unreq") {
         if (m_queue.removeLastOf(msg.login)) this->save();
