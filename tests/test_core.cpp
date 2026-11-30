@@ -1,4 +1,5 @@
 #include "../src/core/Step.hpp"
+#include "../src/core/LevelCommands.hpp"
 #include "../src/core/Bridge.hpp"
 #include "../src/core/EffectEngine.hpp"
 #include "../src/core/Layout.hpp"
@@ -239,6 +240,14 @@ static void testNewCore() {
     CHECK(exported.summary(3) == "cola abierta con 1. Siguen: 128");
     CHECK(exported.positionsOf("a") == "tus pedidos: 128 en el lugar 1");
     CHECK(exported.positionsOf("z") == "no tenes pedidos en la cola");
+
+    // !nivel e !intentos
+    PlayingLevel playing{128, "Stereo Madness", "RobTop", 42, 87, false};
+    CHECK(levelCommandAnswer("!NIVEL", &playing) == "es Stereo Madness de RobTop (ID 128)");
+    CHECK(levelCommandAnswer("!intentos", &playing) == "van 42 intentos en Stereo Madness, el mejor llego a 87%");
+    CHECK(!levelCommandAnswer("!req", &playing) && levelCommandAnswer("!level", nullptr));
+    playing.id = 0;
+    CHECK(levelCommandAnswer("!nivel", &playing) == "es un nivel propio");
 
     // flechas de la configuración
     CHECK(stepValue(1, 5, 1, 200, 1) == 5 && stepValue(5, 5, 1, 200, 1) == 10);

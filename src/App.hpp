@@ -41,6 +41,7 @@ namespace gdt {
     private:
         void loadFilters();
         void dispatchChat(ChatMessage const& msg);
+        void levelCommand(ChatMessage const& msg);
         void handleRedeem(bridge::Redeem const& redeem);
         TwitchClient m_client;
         bridge::Client m_bridge;
@@ -48,6 +49,7 @@ namespace gdt {
         std::string m_channel;
         std::string m_bridgeKey;
         std::chrono::system_clock::time_point m_lastTick{};
+        std::chrono::steady_clock::time_point m_lastLevelAnswer{};
         bool m_ready = false;
     };
 }

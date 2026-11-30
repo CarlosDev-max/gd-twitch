@@ -1,4 +1,5 @@
 #include "App.hpp"
+#include "core/LevelCommands.hpp"
 #include "core/Text.hpp"
 #include <Geode/loader/GameEvent.hpp>
 #include <Geode/loader/SettingV3.hpp>
@@ -67,8 +68,33 @@ void App::reconcile() {
 
 void App::dispatchChat(ChatMessage const& msg) {
     if (!msg.broadcaster && moderation::isListedUser(m_filters.blockedUsers, msg.login)) return;
+    this->levelCommand(msg);
     for (auto module : this->modules())
         if (module->enabled()) module->onChat(msg);
+}
+
+void App::levelCommand(ChatMessage const& msg) {
+    if (!msg.text.starts_with('!') || !this->appConnected() || !settingBool("app-level-commands")) return;
+    auto words = text::words(msg.text);
+    if (words.empty()) return;
+
+    PlayingLevel playing;
+    auto layer = PlayLayer::get();
+    auto level = layer ? layer->m_level : nullptr;
+    if (level) {
+        playing.id = level->m_levelID.value();
+        playing.name = text::toAscii(std::string(level->m_levelName));
+        playing.creator = text::toAscii(std::string(level->m_creatorName));
+        playing.attempts = level->m_attempts.value();
+        playing.best = level->m_normalPercent.value();
+        playing.platformer = level->isPlatformer();
+    }
+    auto answer = levelCommandAnswer(words[0], level ? &playing : nullptr);
+    if (!answer) return;
+    auto now = std::chrono::steady_clock::now();
+    if (now - m_lastLevelAnswer < std::chrono::seconds(8)) return;
+    m_lastLevelAnswer = now;
+    this->reply("@" + msg.login + " " + *answer, msg.id);
 }
 
 void App::handleRedeem(bridge::Redeem const& redeem) {
