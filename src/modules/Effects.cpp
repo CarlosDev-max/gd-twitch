@@ -135,6 +135,8 @@ void Effects::onChat(ChatMessage const& msg) {
         auto command = words.empty() ? std::string() : text::lower(words[0]);
         if (command == "!fxstop") return this->setPaused(true);
         if (command == "!fxstart") return this->setPaused(false);
+        // corta lo que está activo sin frenar los que vengan después
+        if (command == "!fxclear") return m_engine.clearActive();
     }
     auto current = rules();
     // "!fx" solo, o "!fx lista": responde qué efectos hay (necesita la app)
