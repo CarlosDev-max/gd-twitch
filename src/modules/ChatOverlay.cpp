@@ -177,10 +177,12 @@ void ChatOverlay::rebuild() {
         };
         if (badges && !message.badge.empty()) addHeader(message.badge, message.badgeColor, width * .2f);
         addHeader(message.name + ":", message.color, width * .4f);
+        // el contador va antes del texto: al final se perdía cuando el mensaje se cortaba
+        if (message.repeats > 1)
+            addHeader(fmt::format("x{}", message.repeats), {255, 210, 60}, width * .15f);
 
         // la primera línea va después del nombre; las siguientes ocupan todo el ancho
-        auto shown = message.repeats > 1 ? fmt::format("{} x{}", message.text, message.repeats) : message.text;
-        auto lines = layout::wrap(shown, std::min(perMessage, maxRows - rows),
+        auto lines = layout::wrap(message.text, std::min(perMessage, maxRows - rows),
             [&](size_t index, std::string const& value) {
                 measure->setString(value.c_str());
                 float room = width - kPad - (index == 0 ? indent : kPad + 6.f);
